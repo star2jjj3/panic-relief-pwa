@@ -1,0 +1,2883 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2D5A4C">
+<meta name="description" content="공황 발작 순간의 호흡·오감 그라운딩 안정 보조와 상황 기록·패턴 분석을 돕는 무료 웹앱">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="숨고르기">
+<meta name="application-name" content="숨고르기">
+<title>숨 고르기 · 공황 진정 &amp; 기록</title>
+<style>
+/* 숨 고르기 — 공황 진정 & 기록
+   공황이 오는 순간 가장 먼저 열리는 화면이라, 강한 색과 움직임을 덜어내고
+   차분한 세이지 그린(#2D5A4C / #EBF3F0), 크림빛 종이(#F8F7F4), 짙은 슬레이트 글씨(#1F2A26)만 씁니다.
+   카드는 조용한 흰색, 선택과 주요 동작만 세이지로 채워 지금 해야 할 한 가지가 바로 보이게 합니다. */
+:root{
+  color-scheme:light dark;
+  --ground:#F8F7F4;
+  --card:#FFFFFF;
+  --fill:#F0F4F2;
+  --fill-2:#E8F0EC;
+  --text:#1F2A26;
+  --quiet:#56665F;
+  --faint:#8B9892;
+  --key:#2D5A4C;
+  --key-strong:#234739;
+  --on-key:#FFFFFF;
+  --sage-soft:#EBF3F0;
+  --sage-mid:#CFE2DA;
+  --line:#E1E8E4;
+  --track:#E6EEEA;
+  --danger:#9A4638;
+  --danger-soft:#F7E7E3;
+  --toast-bg:#1F2A26;
+  --toast-ink:#F4F8F6;
+  --r:20px;
+  --r-s:12px;
+  --shadow-sheet:0 8px 28px rgb(0 0 0 / .14);
+  --fb:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --ft-ring:rgba(45,90,76,.34);
+  --yarn-1:#7FB3A1;
+  --yarn-2:#D9A98F;
+  --yarn-3:#8FA9C4;
+  --yarn-halo:rgba(45,90,76,.10);
+  --yarn-ring:rgba(45,90,76,.30);
+  --ft-canvas-bg:#FCFBF7;
+  --sq-light:#F6FCF9;
+  --sq-mid:#D2E8DD;
+  --sq-edge:#A9CFC0;
+  --sq-ink:#2E4A41;
+  --sq-blush:#EFBDB2;
+  --sq-sprout:#7FAE99;
+  --stone-hi:#E9EFEB;
+  --stone-mid:#B9C7BF;
+  --stone-edge:#7F9188;
+  --stone-glow:rgba(243,197,158,.75);
+  --stone-warm-hi:rgba(246,201,160,.70);
+  --stone-warm:rgba(233,167,116,.55);
+  --stone-ring:rgba(222,158,108,.85);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#101815;
+    --card:#17221E;
+    --fill:#1E2C27;
+    --fill-2:#223630;
+    --text:#E9F1ED;
+    --quiet:#A7B8B1;
+    --faint:#8A9E96;
+    --key:#A9D6C4;
+    --key-strong:#C3E4D6;
+    --on-key:#10221C;
+    --sage-soft:#1C2E28;
+    --sage-mid:#3D6155;
+    --line:#283A34;
+    --track:#233530;
+    --danger:#E3A096;
+    --danger-soft:#35211D;
+    --toast-bg:#E9F1ED;
+    --toast-ink:#12201B;
+    --ft-ring:rgba(169,214,196,.38);
+    --yarn-1:#8FC9B6;
+    --yarn-2:#DDB29C;
+    --yarn-3:#9DB9D6;
+    --yarn-halo:rgba(169,214,196,.12);
+    --yarn-ring:rgba(169,214,196,.36);
+    --ft-canvas-bg:#15231E;
+    --sq-light:#4A7264;
+    --sq-mid:#315448;
+    --sq-edge:#234037;
+    --sq-ink:#DFF0E8;
+    --sq-blush:#C98F86;
+    --sq-sprout:#8FC4AE;
+    --stone-hi:#7D938A;
+    --stone-mid:#51645C;
+    --stone-edge:#34463F;
+    --stone-glow:rgba(240,190,150,.55);
+    --stone-warm-hi:rgba(246,201,160,.60);
+    --stone-warm:rgba(226,156,106,.52);
+    --stone-ring:rgba(233,176,130,.75);
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  min-height:100dvh;
+  font-family:var(--fb);
+  font-size:15px;
+  line-height:1.5;
+  letter-spacing:-.01em;
+  color:var(--text);
+  background:var(--ground);
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  font-variant-numeric:tabular-nums;
+}
+button{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+input,textarea,select{font:inherit;color:inherit}
+a{color:var(--key);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+[hidden]{display:none !important}
+h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}
+
+.app{min-height:100dvh;display:flex;flex-direction:column}
+.top{
+  width:100%;max-width:720px;margin:0 auto;
+  padding:calc(14px + env(safe-area-inset-top)) 18px 6px;
+  display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
+}
+.brand{margin:0;display:flex;align-items:center;gap:6px;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.brand .leaf{font-size:18px;line-height:1}
+.top-sub{font-size:12.5px;font-weight:500;color:var(--quiet)}
+main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:8px 16px calc(98px + env(safe-area-inset-bottom));min-width:0}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ───── 공통 조각 ───── */
+.card{background:var(--card);border-radius:var(--r);padding:18px 16px 16px;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;min-width:0}
+.card h2{font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3;text-wrap:balance}
+.card-sub{margin:-2px 0 12px;font-size:13px;color:var(--quiet);line-height:1.55}
+.head-right{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.head-note{font-size:12.5px;font-weight:600;color:var(--quiet);white-space:nowrap}
+.link-btn{min-height:44px;padding:0 9px;margin-right:-9px;border-radius:10px;font-size:13px;font-weight:600;color:var(--quiet);transition:transform .12s ease-out,color .16s ease-out}
+.link-btn:active{transform:scale(.97)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:48px;padding:0 18px;border-radius:14px;
+  font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.25;text-align:center;
+  transition:transform .12s ease-out,background-color .16s ease-out,color .16s ease-out,opacity .16s ease-out;
+  user-select:none;
+}
+.btn:active{transform:scale(.97)}
+.btn.big{width:100%;min-height:54px;font-size:16px}
+.btn.key{background:var(--key);color:var(--on-key)}
+.btn.soft{background:var(--sage-soft);color:var(--key)}
+.btn.ghost{background:var(--fill);color:var(--text)}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.small{min-height:44px;padding:0 14px;border-radius:12px;font-size:13.5px}
+
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:999px;background:var(--fill);min-width:0}
+.seg.fill{display:flex;width:100%}
+.seg-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 14px;border-radius:999px;
+  font-size:13.5px;font-weight:600;color:var(--quiet);white-space:nowrap;
+  transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out;
+}
+.seg.fill .seg-btn{flex:1 1 0;min-width:0;padding:0 4px}
+.seg-btn:active{transform:scale(.97)}
+.seg-btn.is-on{background:var(--key);color:var(--on-key)}
+
+/* ───── 탭 1 · 지금 진정하기 ───── */
+.calm-banner{display:flex;align-items:flex-start;gap:11px;padding:14px 16px;border-radius:18px;background:var(--sage-soft)}
+.calm-dot{flex:0 0 auto;width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--key);box-shadow:0 0 0 4px var(--sage-mid)}
+.calm-banner p{font-size:14.5px;font-weight:600;line-height:1.55;color:var(--key)}
+
+.sos-grid{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sos-col{display:contents}
+.sos-grid > .sos-col > .breath-card{order:1}
+.sos-grid > .sos-col > .touch-card{order:2}
+.sos-grid > .sos-col > .ground-card{order:3}
+.sos-grid > .sos-col > .actions-card{order:4}
+.breath-card{min-width:0}
+.breath-stage{position:relative;display:flex;align-items:center;justify-content:center;height:238px;margin:2px 0 2px;overflow:hidden}
+.breath-ring{position:absolute;width:216px;height:216px;border-radius:50%;border:1px solid var(--line)}
+.breath-disc{
+  position:absolute;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, #F4FAF7 0%, #D7E9E1 46%, #B9D7CB 100%);
+  box-shadow:0 20px 44px -28px rgba(45,90,76,.55), inset 0 0 0 1px rgba(255,255,255,.55);
+  transform:scale(.68);
+  will-change:transform;
+}
+@media (prefers-color-scheme: dark){
+  .breath-disc{
+    background:radial-gradient(circle at 34% 28%, #3C5F53 0%, #2C4B41 48%, #223C34 100%);
+    box-shadow:0 20px 44px -28px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+}
+.breath-copy{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+.breath-phase{font-size:13px;font-weight:700;color:var(--key);line-height:1.3}
+.breath-count{display:flex;align-items:baseline;gap:2px;font-size:54px;font-weight:800;line-height:1.06;letter-spacing:-.03em;color:var(--text)}
+.breath-unit{font-size:13px;font-weight:600;color:var(--quiet);letter-spacing:0}
+.breath-hint{min-height:20px;margin:2px 0 12px;text-align:center;font-size:13px;color:var(--quiet);line-height:1.5}
+
+.progress{height:8px;border-radius:999px;background:var(--track);overflow:hidden;margin:2px 0 6px}
+.progress-fill{height:100%;width:0%;border-radius:999px;background:var(--key);transition:width .25s ease-out}
+.progress-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;color:var(--quiet)}
+.progress-line b{font-weight:700;color:var(--text)}
+.progress-side{display:inline-flex;align-items:center;gap:4px;margin-left:auto;white-space:nowrap}
+.mini-reset{min-height:44px;padding:0 7px;margin:0 -7px 0 0;font-size:12px;font-weight:700;color:var(--key)}
+.ground-group{padding-top:12px}
+.ground-group + .ground-group{border-top:1px solid var(--line)}
+.ground-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;min-height:36px}
+.ground-head h3{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.4;min-width:0}
+.g-emoji{font-size:16px;line-height:1}
+.ground-head-right{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.ground-group-count{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--quiet);white-space:nowrap}
+.ground-group.is-complete .ground-group-count{color:var(--key)}
+.ground-group.is-complete .ground-head h3{color:var(--key)}
+.g-edit-btn{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;border-radius:12px;font-size:15px;line-height:1;color:var(--quiet);transition:transform .12s ease-out,background-color .16s ease-out}
+.g-edit-btn:active{transform:scale(.95);background:var(--fill)}
+.ground-chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0}
+.g-chip{
+  display:inline-flex;align-items:center;gap:5px;min-height:44px;max-width:100%;padding:7px 12px;border-radius:999px;
+  background:var(--fill);color:var(--text);font-size:13.5px;font-weight:600;line-height:1.3;text-align:left;
+  transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out;
+}
+.g-chip:active{transform:scale(.96)}
+.g-chip.is-on{background:var(--key);color:var(--on-key)}
+.chip-em{flex:0 0 auto;font-size:15px;line-height:1}
+.chip-t{min-width:0;overflow-wrap:anywhere}
+.ground-empty{padding:4px 2px 6px;font-size:12.5px;line-height:1.5;color:var(--quiet)}
+.ground-items{display:flex;flex-direction:column;gap:4px}
+.ground-item,.action-item{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;
+  border-radius:12px;background:var(--fill);text-align:left;
+  font-size:14px;font-weight:500;line-height:1.4;color:var(--text);
+  transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out;
+}
+.ground-item:active,.action-item:active{transform:scale(.985)}
+.ground-item.is-on,.action-item.is-on{background:var(--sage-soft);color:var(--key);font-weight:600}
+.box{
+  flex:0 0 auto;display:grid;place-items:center;width:22px;height:22px;
+  border:1.5px solid var(--faint);border-radius:8px;background:var(--card);
+  transition:background-color .16s ease-out,border-color .16s ease-out;
+}
+.box::after{
+  content:"";display:block;width:10px;height:6px;
+  border-left:2px solid var(--on-key);border-bottom:2px solid var(--on-key);
+  transform:rotate(-45deg) translate(1px,-1px);opacity:0;
+  transition:opacity .12s ease-out;
+}
+.is-on .box{background:var(--key);border-color:var(--key)}
+.is-on .box::after{opacity:1}
+.g-txt{min-width:0}
+.ground-done{margin-top:12px;padding:14px;border-radius:14px;background:var(--sage-soft);text-align:center}
+.ground-done p{margin-bottom:10px;font-size:14px;font-weight:600;line-height:1.55;color:var(--key)}
+.actions-list{display:flex;flex-direction:column;gap:4px}
+.go-record{margin-top:2px}
+
+/* ───── 탭 1 · 손끝 진정 모드 (실타래 · 말랑이 · 워리스톤) ───── */
+.touch-card{min-width:0}
+.ft-modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ft-mode{
+  flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:44px;padding:0 12px;border-radius:999px;
+  background:var(--fill);color:var(--quiet);font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap;
+  transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out;
+}
+.ft-mode:active{transform:scale(.97)}
+.ft-mode.is-on{background:var(--key);color:var(--on-key)}
+.ft-stage{border-radius:18px;background:var(--sage-soft);padding:12px 12px 14px;min-width:0;overflow:hidden}
+.ft-panel{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.ft-status{min-height:20px;text-align:center;font-size:13px;font-weight:600;line-height:1.5;color:var(--key);text-wrap:balance}
+.ft-canvas{
+  display:block;width:100%;height:224px;border-radius:14px;background:var(--ft-canvas-bg);
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;
+}
+.ft-canvas:active{cursor:grabbing}
+@media (max-width:359px){.ft-canvas{height:202px}}
+
+/* 말랑이 만지기 */
+.ft-squish-stage{
+  position:relative;width:100%;max-width:320px;height:212px;margin:0 auto;
+  display:flex;align-items:center;justify-content:center;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;
+}
+.sq-ripples{position:absolute;inset:0;pointer-events:none}
+.sq-ring{
+  position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;
+  border:2px solid var(--ft-ring);pointer-events:none;animation:sqRing .95s ease-out forwards;
+}
+@keyframes sqRing{0%{transform:scale(.35);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+.sq-shadow{
+  position:absolute;bottom:12px;left:50%;width:128px;height:16px;margin-left:-64px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%, rgba(31,42,38,.16) 0%, transparent 72%);pointer-events:none;
+}
+@media (prefers-color-scheme: dark){.sq-shadow{background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.35) 0%, transparent 72%)}}
+.sq-char{
+  position:relative;width:min(70%,186px);aspect-ratio:1/1;transform-origin:50% 66%;
+  transition:transform .6s cubic-bezier(.34,1.56,.64,1);will-change:transform;pointer-events:none;
+}
+.sq-char svg{display:block;width:100%;height:100%;overflow:visible;animation:sqBreathe 4.6s ease-in-out infinite;transform-origin:50% 66%}
+.ft-squish-stage.is-pressing .sq-char{transition:transform .09s ease-out}
+.ft-squish-stage.is-pressing .sq-char svg{animation:none}
+@keyframes sqBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.022,.982)}}
+
+/* 워리스톤 문지르기 */
+.ft-stone-stage{
+  position:relative;width:100%;max-width:320px;height:204px;margin:0 auto;
+  display:flex;align-items:center;justify-content:center;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;
+}
+.stone-glow{
+  position:absolute;width:250px;height:210px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, var(--stone-glow) 0%, transparent 68%);
+  opacity:var(--warm,0);transition:opacity .2s linear;
+}
+.stone{
+  position:relative;width:min(80%,208px);aspect-ratio:1.52/1;border-radius:52% 48% 50% 50% / 56% 54% 46% 44%;
+  transform:rotate(-7deg);overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(circle at 68% 72%, rgba(31,42,38,.12) 0 2px, transparent 3px),
+    radial-gradient(circle at 30% 62%, rgba(31,42,38,.08) 0 2px, transparent 3px),
+    radial-gradient(circle at 46% 80%, rgba(255,255,255,.25) 0 2px, transparent 3px),
+    radial-gradient(circle at 34% 26%, var(--stone-hi) 0%, var(--stone-mid) 48%, var(--stone-edge) 100%);
+  box-shadow:0 20px 30px -20px rgba(20,30,26,.55), inset -10px -12px 22px rgba(20,30,26,.14), inset 8px 10px 18px rgba(255,255,255,.30);
+}
+.stone-shine{
+  position:absolute;left:15%;top:13%;width:36%;height:24%;border-radius:50%;transform:rotate(-16deg);
+  background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.62) 0%, transparent 70%);
+}
+.stone-warm{
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at 50% 46%, var(--stone-warm-hi) 0%, var(--stone-warm) 72%);
+  opacity:var(--warm,0);transition:opacity .2s linear;
+}
+.stone-ripples{position:absolute;inset:0;pointer-events:none}
+.stone-ring{
+  position:absolute;width:56px;height:40px;margin:-20px 0 0 -28px;border-radius:50%;
+  border:1.5px solid var(--stone-ring);pointer-events:none;animation:stoneRing 1s ease-out forwards;
+}
+@keyframes stoneRing{0%{transform:scale(.4);opacity:.55}100%{transform:scale(1.85);opacity:0}}
+
+/* ───── 탭 2 · 기록 폼 ───── */
+.form-card{scroll-margin-top:12px}
+.field{margin-bottom:16px;min-width:0}
+.field:last-of-type{margin-bottom:14px}
+.field-label{display:block;margin-bottom:7px;font-size:13.5px;font-weight:700;line-height:1.35;color:var(--text)}
+.opt{margin-left:4px;font-size:12px;font-weight:500;color:var(--quiet)}
+.label-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.label-row .field-label{margin-bottom:0}
+.field-value{font-size:12.5px;font-weight:600;color:var(--quiet);white-space:nowrap}
+.input{
+  display:block;width:100%;min-height:48px;padding:10px 12px;
+  border:2px solid transparent;border-radius:12px;background:var(--fill);
+  font-size:15px;line-height:1.4;color:var(--text);outline:none;
+  appearance:none;-webkit-appearance:none;
+  transition:border-color .16s ease-out,background-color .16s ease-out;
+}
+.input:focus{border-color:var(--key);background:var(--card)}
+.input::placeholder{color:var(--faint)}
+input[type="datetime-local"].input{min-height:48px;padding:0 12px;line-height:44px;text-align:left}
+input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left}
+input[type="datetime-local"]::-webkit-calendar-picker-indicator{opacity:.55}
+.textarea{min-height:86px;padding:11px 12px;line-height:1.5;resize:vertical}
+.field .input + .input{margin-top:8px}
+.field .input + .help-row{margin-top:8px}
+
+.intensity-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.int-btn{
+  min-height:48px;border-radius:12px;font-size:16px;font-weight:700;
+  background:hsl(var(--h) 32% 92%);color:hsl(var(--h) 38% 26%);
+  transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out;
+}
+.int-btn:active{transform:scale(.95)}
+.int-btn.is-on{background:hsl(var(--h) 38% 34%);color:#FFFFFF;box-shadow:inset 0 0 0 2px hsl(var(--h) 38% 26%)}
+@media (prefers-color-scheme: dark){
+  .int-btn{background:hsl(var(--h) 18% 22%);color:hsl(var(--h) 32% 82%)}
+  .int-btn.is-on{background:hsl(var(--h) 42% 70%);color:#11201B;box-shadow:inset 0 0 0 2px hsl(var(--h) 45% 84%)}
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border-radius:999px;
+  background:var(--fill);color:var(--text);font-size:13.5px;font-weight:600;line-height:1.3;text-align:left;
+  transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out;
+}
+.chip:active{transform:scale(.97)}
+.chip.is-on{background:var(--key);color:var(--on-key)}
+.field.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.help-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.help-row .opt{margin-left:0}
+.seg.small .seg-btn{min-width:44px;min-height:44px;padding:0 10px;font-size:13px}
+.form-msg{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--sage-soft);color:var(--key);font-size:13.5px;font-weight:600;line-height:1.45}
+.form-msg.is-error{background:var(--danger-soft);color:var(--danger)}
+.save-note{margin:8px 0 0;text-align:center;font-size:12px;color:var(--quiet)}
+
+/* ───── 탭 2 · 대시보드 ───── */
+.empty{padding:10px 2px 4px;text-align:center;font-size:13.5px;line-height:1.6;color:var(--quiet)}
+.dash-empty-line{font-size:13px;line-height:1.55;color:var(--quiet)}
+.dash-updated{font-size:12px;color:var(--quiet);white-space:nowrap}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:4px}
+.stat{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 9px;border-radius:14px;background:var(--fill)}
+.stat-label{font-size:11.5px;font-weight:600;line-height:1.25;color:var(--quiet)}
+.stat-num{display:flex;align-items:baseline;gap:2px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.stat-num b{font-size:20px}
+.stat-num .unit{font-size:11px;font-weight:500;color:var(--quiet)}
+.dash-block{padding-top:16px}
+.dash-block h3{margin-bottom:8px;font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.bar-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;align-items:center;gap:8px;min-height:32px}
+.bar-name{font-size:13px;font-weight:600;line-height:1.3;color:var(--text);min-width:0;overflow-wrap:anywhere}
+.bar-range{font-weight:500;font-size:11.5px;color:var(--quiet);white-space:nowrap}
+.bar-track{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:var(--key)}
+.bar-fill.is-sub{background:var(--sage-mid)}
+.bar-val{font-size:12px;font-weight:500;color:var(--quiet);white-space:nowrap;text-align:right}
+.bar-row.is-top .bar-name{color:var(--key);font-weight:800}
+.dash-note{margin-top:6px;font-size:12.5px;line-height:1.5;color:var(--quiet)}
+.corr-item{padding:11px 12px;border-radius:14px;background:var(--fill)}
+.corr-item + .corr-item{margin-top:8px}
+.corr-item h4{margin-bottom:4px;font-size:13px;font-weight:700;color:var(--text)}
+.corr-line{font-size:13px;line-height:1.55;color:var(--text)}
+.corr-line b{font-weight:700}
+.corr-note{margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--quiet)}
+.coping-best{padding:12px 13px;border-radius:14px;background:var(--sage-soft)}
+.coping-name{font-size:15px;font-weight:800;line-height:1.45;color:var(--key);overflow-wrap:anywhere}
+.coping-meta{margin-top:3px;font-size:12.5px;color:var(--quiet);line-height:1.45}
+.coping-more{margin-top:8px;padding:0;list-style:none}
+.coping-more li{font-size:12.5px;line-height:1.6;color:var(--quiet);overflow-wrap:anywhere}
+
+/* ───── 탭 2 · 기록 목록 ───── */
+.entry-list{display:flex;flex-direction:column;gap:8px}
+.entry{border-radius:14px;background:var(--fill);overflow:hidden;min-width:0}
+.entry-head{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:9px 12px;text-align:left;
+  transition:transform .12s ease-out;
+}
+.entry-head:active{transform:scale(.99)}
+.entry-main{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.entry-when{font-size:13px;font-weight:700;line-height:1.35;color:var(--text)}
+.entry-brief{font-size:12px;line-height:1.35;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry-side{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.int-badge{
+  display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 7px;border-radius:10px;
+  font-size:14px;font-weight:800;background:hsl(var(--h) 32% 88%);color:hsl(var(--h) 38% 26%);
+}
+@media (prefers-color-scheme: dark){
+  .int-badge{background:hsl(var(--h) 28% 76%);color:#10201B}
+}
+.entry-toggle{font-size:12px;font-weight:600;color:var(--quiet);min-width:24px;text-align:right}
+.entry-detail{padding:2px 12px 12px}
+.detail-list{display:grid;grid-template-columns:62px minmax(0,1fr);gap:5px 10px;margin-bottom:10px}
+.detail-list dt{font-size:12px;font-weight:600;line-height:1.5;color:var(--quiet)}
+.detail-list dd{font-size:13.5px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.entry-actions{display:flex;justify-content:flex-end}
+.del-confirm{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.del-confirm span{margin-right:auto;font-size:13px;font-weight:600;line-height:1.4;color:var(--text)}
+
+/* ───── 탭 3 · 이해 · 자료실 ───── */
+.compare{display:flex;flex-direction:column;gap:8px}
+.compare-item{padding:12px 13px;border-radius:14px;background:var(--fill)}
+.compare-item h3{margin-bottom:4px;font-size:14px;font-weight:800;color:var(--key)}
+.compare-item p{font-size:13.5px;line-height:1.65;color:var(--text)}
+.explain-list{display:flex;flex-direction:column;gap:10px;padding:0;list-style:none}
+.explain-list li{position:relative;padding-left:14px;font-size:13.5px;line-height:1.65;color:var(--text)}
+.explain-list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--key)}
+.explain-list b{font-weight:700}
+.res-item{border-radius:14px;background:var(--fill);overflow:hidden;min-width:0}
+.res-item + .res-item{margin-top:8px}
+.res-head{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:10px 8px 10px 13px;
+  text-align:left;transition:transform .12s ease-out;
+}
+.res-head:active{transform:scale(.995)}
+.res-head-txt{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-width:0}
+.res-title{display:block;font-size:14px;font-weight:800;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+.res-meta{display:block;font-size:12px;line-height:1.45;color:var(--quiet)}
+.res-arrow{
+  flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;
+  background:var(--card);color:var(--key);font-size:17px;line-height:1;
+  transition:background-color .16s ease-out;
+}
+.res-item.is-open .res-arrow{background:var(--sage-soft)}
+.res-body{padding:0 13px 8px}
+.res-desc{font-size:13px;line-height:1.6;color:var(--text)}
+.res-panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s ease-out,visibility 0s linear .28s}
+.res-item.is-open .res-panel{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .28s ease-out,visibility 0s}
+.res-panel-inner{overflow:hidden;min-height:0}
+.res-sum{margin-top:10px;padding:11px 12px;border-radius:12px;background:var(--card)}
+.res-sum-label{display:inline-block;margin-bottom:5px;font-size:11.5px;font-weight:800;letter-spacing:.01em;color:var(--key)}
+.res-sum-why{margin-bottom:7px;font-size:13px;line-height:1.6;color:var(--text)}
+.res-sum-why b{font-weight:700}
+.res-sum-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.res-sum-list li{position:relative;padding-left:12px;font-size:12.5px;line-height:1.55;color:var(--quiet)}
+.res-sum-list li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--key)}
+.res-link{
+  display:inline-flex;align-items:center;min-height:44px;margin-top:2px;
+  font-size:13px;font-weight:700;color:var(--key);text-decoration:underline;
+}
+.help-footer{padding:4px 6px 8px;text-align:center}
+.help-footer p{margin-bottom:2px;font-size:13px;line-height:1.55;color:var(--quiet)}
+.help-footer b{font-weight:700;color:var(--text)}
+.help-footer a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 5px;
+  font-size:14px;font-weight:800;color:var(--key);text-decoration:underline;
+}
+.help-footer .foot-note{margin-top:2px;font-size:12px;line-height:1.55;color:var(--quiet)}
+
+/* ───── 하단 탭 바 · 토스트 ───── */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  background:var(--card);border-top:1px solid var(--line);
+}
+.tabbar-inner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:720px;margin:0 auto}
+.tab{
+  display:flex;align-items:center;justify-content:center;min-height:52px;padding:4px 6px;border-radius:14px;
+  font-size:13.5px;font-weight:700;line-height:1.2;text-align:center;color:var(--quiet);
+  transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out;
+}
+.tab:active{transform:scale(.97)}
+.tab.is-active{background:var(--sage-soft);color:var(--key)}
+.toast{
+  position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;
+  max-width:calc(100vw - 40px);padding:11px 16px;border-radius:999px;
+  background:var(--toast-bg);color:var(--toast-ink);font-size:13.5px;font-weight:600;line-height:1.35;text-align:center;
+  box-shadow:var(--shadow-sheet);opacity:0;transform:translate(-50%,10px);pointer-events:none;
+  transition:opacity .18s ease-out,transform .18s ease-out;
+}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+/* ───── 오감 항목 편집 시트 ───── */
+body.sheet-open{overflow:hidden}
+.sheet-back{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgb(12 20 17 / .48);padding:0}
+.sheet{
+  display:flex;flex-direction:column;width:100%;max-width:560px;max-height:min(88dvh,760px);min-height:0;
+  background:var(--card);border-radius:22px 22px 0 0;box-shadow:var(--shadow-sheet);overflow:hidden;
+  animation:sheetUp .22s ease-out;
+}
+@keyframes sheetUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 4px 18px}
+.sheet-head h2{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.35;outline:none}
+.sheet-close{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--fill);color:var(--quiet);font-size:17px;transition:transform .12s ease-out}
+.sheet-close:active{transform:scale(.95)}
+.sheet-tabs{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:6px 18px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sheet-tabs::-webkit-scrollbar{display:none}
+.sheet-tab{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:999px;
+  background:var(--fill);color:var(--quiet);font-size:13px;font-weight:700;white-space:nowrap;
+  transition:background-color .16s ease-out,color .16s ease-out,transform .12s ease-out;
+}
+.sheet-tab:active{transform:scale(.96)}
+.sheet-tab.is-on{background:var(--key);color:var(--on-key)}
+.sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 18px 14px;-webkit-overflow-scrolling:touch}
+.edit-note{margin-bottom:8px;font-size:12.5px;line-height:1.45;color:var(--quiet)}
+.edit-empty{padding:14px 12px;border-radius:12px;background:var(--fill);font-size:13px;line-height:1.55;color:var(--quiet);text-align:center}
+.edit-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.edit-item{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 5px 4px 12px;border-radius:12px;background:var(--fill);min-width:0}
+.edit-item-txt{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;font-size:14px;font-weight:600;line-height:1.4;color:var(--text)}
+.edit-item-txt .em{flex:0 0 auto;font-size:16px;line-height:1}
+.edit-item-name{min-width:0;overflow-wrap:anywhere}
+.edit-del{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 10px;border-radius:10px;background:var(--danger-soft);color:var(--danger);font-size:13px;font-weight:700;transition:transform .12s ease-out}
+.edit-del:active{transform:scale(.95)}
+.edit-add{margin-top:14px;padding:12px;border-radius:14px;background:var(--fill)}
+.edit-add-title{margin-bottom:8px;font-size:13px;font-weight:700;line-height:1.35;color:var(--text)}
+.edit-add-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px}
+.edit-add-row .input{background:var(--card)}
+.input.edit-emoji-input{text-align:center;font-size:18px;padding:8px 4px}
+.edit-msg{margin-top:8px;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--key)}
+.edit-msg.is-error{color:var(--danger)}
+.edit-add-actions{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.edit-hint{margin-top:12px;text-align:center;font-size:12px;line-height:1.5;color:var(--quiet)}
+.sheet-foot{
+  flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;
+  padding:10px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);
+}
+
+/* ───── 넓은 화면 ───── */
+@media (min-width:760px){
+  .sos-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  .sos-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .sos-grid > .sos-col > .breath-card,
+  .sos-grid > .sos-col > .touch-card,
+  .sos-grid > .sos-col > .ground-card,
+  .sos-grid > .sos-col > .actions-card{order:0}
+  .sheet-back{align-items:center;padding:24px}
+  .sheet{border-radius:22px}
+  .sheet-foot{padding-bottom:14px}
+}
+@media (prefers-reduced-motion: reduce){
+  .btn,.chip,.ground-item,.action-item,.seg-btn,.tab,.link-btn,.entry-head,.int-btn,.g-chip,.g-edit-btn,.sheet-tab,.edit-del,.res-arrow{transition-duration:.01ms}
+  .toast,.progress-fill{transition-duration:.01ms}
+  .res-panel{transition-duration:.01ms}
+  .sheet{animation:none}
+  .sq-char svg{animation:none}
+  .sq-ring,.stone-ring{animation-duration:.01ms}
+  .stone-glow,.stone-warm{transition-duration:.01ms}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1 class="brand"><span class="leaf" aria-hidden="true">🌿</span>숨 고르기</h1>
+    <span class="top-sub">공황 진정 · 기록</span>
+  </header>
+
+  <main>
+    <!-- ══════════ 탭 1 · 지금 진정하기 ══════════ -->
+    <section class="panel" id="panel-sos" data-panel="sos" role="tabpanel" aria-label="지금 진정하기">
+      <div class="calm-banner" role="note">
+        <span class="calm-dot" aria-hidden="true"></span>
+        <p>지금 느끼는 증상은 몸의 경보 오작동일 뿐, 위험하지 않고 곧 지나갑니다.</p>
+      </div>
+
+      <div class="sos-grid">
+        <div class="sos-col">
+        <article class="card breath-card" aria-labelledby="breathTitle">
+          <div class="card-head">
+            <h2 id="breathTitle">시각적 호흡 가이드</h2>
+            <div class="seg" role="group" aria-label="호흡 패턴 선택">
+              <button type="button" class="seg-btn is-on" data-breath-mode="446" aria-pressed="true">4-4-6</button>
+              <button type="button" class="seg-btn" data-breath-mode="478" aria-pressed="false">4-7-8</button>
+            </div>
+          </div>
+          <div class="breath-stage">
+            <div class="breath-ring" aria-hidden="true"></div>
+            <div class="breath-disc" id="breathDisc" aria-hidden="true"></div>
+            <div class="breath-copy">
+              <span class="breath-phase" id="breathPhase">들이마시기 4초</span>
+              <span class="breath-count"><span id="breathCount">4</span><span class="breath-unit">초</span></span>
+            </div>
+          </div>
+          <p class="breath-hint" id="breathHint">들이마시기 4초 → 멈추기 4초 → 길게 내쉬기 6초</p>
+          <button type="button" class="btn key big" id="breathToggle" aria-pressed="false">호흡 시작</button>
+        </article>
+
+        <article class="card touch-card" aria-labelledby="touchPlayTitle">
+          <div class="card-head">
+            <h2 id="touchPlayTitle">손끝 진정 모드</h2>
+            <span class="head-note">실패 없음</span>
+          </div>
+          <p class="card-sub">손가락으로 천천히 만지고 문질러 봐요. 시간 제한도 점수도 없어요.</p>
+          <div class="ft-modes" role="tablist" aria-label="손끝 진정 모드 선택">
+            <button type="button" class="ft-mode is-on" role="tab" id="ftTabYarn" aria-selected="true" aria-controls="ftPanelYarn" data-ft-mode="yarn">🧶 실타래 풀기</button>
+            <button type="button" class="ft-mode" role="tab" id="ftTabSquish" aria-selected="false" aria-controls="ftPanelSquish" data-ft-mode="squish" tabindex="-1">🫧 말랑이 만지기</button>
+            <button type="button" class="ft-mode" role="tab" id="ftTabStone" aria-selected="false" aria-controls="ftPanelStone" data-ft-mode="stone" tabindex="-1">🪨 워리스톤</button>
+          </div>
+          <div class="ft-stage">
+            <section class="ft-panel" id="ftPanelYarn" data-ft-panel="yarn" role="tabpanel" aria-labelledby="ftTabYarn">
+              <canvas class="ft-canvas" id="yarnCanvas" aria-label="엉킨 실타래. 남은 매듭 4개. 손가락으로 매듭을 천천히 문질러 풀어 보세요."></canvas>
+              <p class="ft-status" id="yarnStatus" role="status" aria-live="polite">엉킨 실타래를 손끝으로 천천히 문질러 보세요.</p>
+              <button type="button" class="btn ghost small" id="yarnReset" hidden>다시 엉키게 하기</button>
+            </section>
+            <section class="ft-panel" id="ftPanelSquish" data-ft-panel="squish" role="tabpanel" aria-labelledby="ftTabSquish" hidden>
+              <div class="ft-squish-stage" id="squishStage">
+                <div class="sq-ripples" id="sqRipples" aria-hidden="true"></div>
+                <div class="sq-shadow" aria-hidden="true"></div>
+                <div class="sq-char" id="sqChar">
+                  <svg viewBox="0 0 200 200" width="100%" height="100%" role="img" aria-label="말랑이 캐릭터">
+                    <defs>
+                      <radialGradient id="sqGrad" cx="36%" cy="28%" r="80%">
+                        <stop offset="0%" style="stop-color:var(--sq-light)"/>
+                        <stop offset="55%" style="stop-color:var(--sq-mid)"/>
+                        <stop offset="100%" style="stop-color:var(--sq-edge)"/>
+                      </radialGradient>
+                    </defs>
+                    <path d="M100 44 C100 34 100 28 100 23" fill="none" stroke="var(--sq-sprout)" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M100 29 C108 14 124 14 129 18 C125 31 111 35 100 29 Z" fill="var(--sq-sprout)"/>
+                    <path d="M100 33 C92 20 78 20 73 24 C77 36 91 39 100 33 Z" fill="var(--sq-sprout)" opacity=".8"/>
+                    <ellipse cx="100" cy="112" rx="76" ry="70" fill="url(#sqGrad)"/>
+                    <ellipse cx="76" cy="104" rx="6" ry="7.5" fill="var(--sq-ink)"/>
+                    <ellipse cx="124" cy="104" rx="6" ry="7.5" fill="var(--sq-ink)"/>
+                    <circle cx="59" cy="123" r="9" fill="var(--sq-blush)" opacity=".75"/>
+                    <circle cx="141" cy="123" r="9" fill="var(--sq-blush)" opacity=".75"/>
+                    <path d="M90 126 Q100 134 110 126" fill="none" stroke="var(--sq-ink)" stroke-width="4" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+              <p class="ft-status" id="squishStatus" role="status" aria-live="polite">말랑이를 천천히 꾹 눌러 보세요.</p>
+            </section>
+            <section class="ft-panel" id="ftPanelStone" data-ft-panel="stone" role="tabpanel" aria-labelledby="ftTabStone" hidden>
+              <div class="ft-stone-stage" id="stoneStage">
+                <div class="stone-glow" aria-hidden="true"></div>
+                <div class="stone-ripples" id="stoneRipples" aria-hidden="true"></div>
+                <div class="stone" aria-hidden="true">
+                  <span class="stone-shine"></span>
+                  <span class="stone-warm"></span>
+                </div>
+              </div>
+              <p class="ft-status" id="stoneStatus" role="status" aria-live="polite">조약돌을 손끝으로 천천히 문질러 보세요.</p>
+            </section>
+          </div>
+        </article>
+
+        <article class="card actions-card" aria-labelledby="actionsTitle">
+          <div class="card-head">
+            <h2 id="actionsTitle">지금 바로 할 일</h2>
+            <div class="head-right">
+              <span class="head-note" id="actionsNote">0 / 4</span>
+              <button type="button" class="link-btn" id="actionsReset" hidden>초기화</button>
+            </div>
+          </div>
+          <div class="actions-list" id="actionsList"></div>
+        </article>
+        </div>
+
+        <div class="sos-col">
+        <article class="card ground-card" aria-labelledby="groundTitle">
+          <div class="card-head">
+            <h2 id="groundTitle">5-4-3-2-1 오감 그라운딩</h2>
+            <div class="head-right">
+              <button type="button" class="link-btn" id="groundEdit">✏️ 항목 편집</button>
+            </div>
+          </div>
+          <p class="card-sub">눈앞의 감각 칩을 하나씩 눌러 지금 이 순간으로 돌아와요.</p>
+          <div class="progress" id="groundProgress" role="progressbar" aria-label="오감 그라운딩 5단계 진행" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+            <div class="progress-fill" id="groundFill"></div>
+          </div>
+          <p class="progress-line"><span>감각을 눌러 보세요</span><span class="progress-side"><button type="button" class="link-btn mini-reset" id="groundReset" hidden>선택 초기화</button><span><b id="groundCount">0</b> / 5 단계</span></span></p>
+          <div id="groundGroups"></div>
+          <div class="ground-done" id="groundDone" hidden>
+            <p>다섯 감각을 모두 찾았어요. 지금 이 순간에 잘 돌아왔습니다.</p>
+            <button type="button" class="btn ghost small" id="groundResetDone">다시 하기</button>
+          </div>
+        </article>
+        </div>
+      </div>
+
+      <button type="button" class="btn soft big go-record" id="goRecord">진정되었어요 · 지금 상황 기록하기 →</button>
+    </section>
+
+    <!-- ══════════ 탭 2 · 기록 · 패턴 분석 ══════════ -->
+    <section class="panel" id="panel-log" data-panel="log" role="tabpanel" aria-label="기록과 패턴 분석" hidden>
+      <article class="card form-card" id="logForm" aria-labelledby="formTitle">
+        <h2 id="formTitle">지금 상황 기록</h2>
+        <p class="card-sub">힘든 순간을 지나고 나서, 기억이 흐려지기 전에 가볍게 남겨 주세요.</p>
+
+        <div class="field">
+          <label class="field-label" for="fWhen">날짜 · 시간</label>
+          <input type="datetime-local" class="input" id="fWhen">
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <span class="field-label" id="intensityLabel">불안 · 발작 강도</span>
+            <span class="field-value" id="fIntensityLabel">선택해 주세요</span>
+          </div>
+          <div class="intensity-grid" id="fIntensity" role="group" aria-labelledby="intensityLabel"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">발생 상황 <span class="opt">여러 개 선택 가능</span></div>
+          <div class="chips" id="fTags"></div>
+          <input type="text" class="input" id="fSituationNote" maxlength="60" placeholder="다른 상황이 있었다면 직접 메모" aria-label="상황 직접 메모">
+        </div>
+
+        <div class="field">
+          <div class="field-label">신체 증상 <span class="opt">여러 개 선택 가능</span></div>
+          <div class="chips" id="fSymptoms"></div>
+        </div>
+
+        <div class="field two-col">
+          <div>
+            <div class="field-label" id="sleepLabel">수면 상태</div>
+            <div class="seg fill" id="fSleep" role="group" aria-labelledby="sleepLabel">
+              <button type="button" class="seg-btn" data-value="충분" aria-pressed="false">충분</button>
+              <button type="button" class="seg-btn" data-value="보통" aria-pressed="false">보통</button>
+              <button type="button" class="seg-btn" data-value="부족" aria-pressed="false">부족</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-label" id="caffeineLabel">카페인 섭취</div>
+            <div class="seg fill" id="fCaffeine" role="group" aria-labelledby="caffeineLabel">
+              <button type="button" class="seg-btn" data-value="없음" aria-pressed="false">없음</button>
+              <button type="button" class="seg-btn" data-value="1잔" aria-pressed="false">1잔</button>
+              <button type="button" class="seg-btn" data-value="2잔+" aria-pressed="false">2잔+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="fCoping">도움이 된 대처법 · 메모</label>
+          <textarea class="input textarea" id="fCoping" rows="3" placeholder="예: 4-4-6 호흡 3분, 찬물 한 모금, 잠깐 밖으로 나와 걷기"></textarea>
+          <div class="help-row">
+            <span class="opt">그 대처가 도움이 됐다면</span>
+            <div class="seg small" id="fHelp" role="group" aria-label="대처 도움 정도">
+              <button type="button" class="seg-btn" data-help="1" aria-pressed="false">조금</button>
+              <button type="button" class="seg-btn" data-help="2" aria-pressed="false">꽤</button>
+              <button type="button" class="seg-btn" data-help="3" aria-pressed="false">많이</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="form-msg" id="formMsg" role="status" hidden></p>
+        <button type="button" class="btn key big" id="saveEntry">기록 저장하기</button>
+        <p class="save-note">이 기기 안에 조용히 저장되고, 다른 곳으로 보내지 않아요.</p>
+      </article>
+
+      <article class="card dash" id="dashboard" aria-labelledby="dashTitle">
+        <div class="card-head">
+          <h2 id="dashTitle">반복 패턴 분석</h2>
+          <span class="dash-updated" id="dashUpdated"></span>
+        </div>
+        <div class="empty" id="dashEmpty">
+          첫 기록을 남기면 여기에 반복되는 상황과 증상, 시간대, 도움이 된 대처법이 차곡차곡 정리돼요.
+        </div>
+        <div id="dashBody">
+          <div class="stat-grid">
+            <div class="stat"><span class="stat-label">총 기록</span><span class="stat-num"><b id="statTotal">0</b><span class="unit">건</span></span></div>
+            <div class="stat"><span class="stat-label">평균 강도</span><span class="stat-num"><b id="statAvg">–</b><span class="unit">/10</span></span></div>
+            <div class="stat"><span class="stat-label">최근 7일</span><span class="stat-num"><b id="stat7">0</b><span class="unit">회</span></span></div>
+            <div class="stat"><span class="stat-label">최근 30일</span><span class="stat-num"><b id="stat30">0</b><span class="unit">회</span></span></div>
+          </div>
+
+          <div class="dash-block">
+            <h3>가장 잦은 상황 TOP 3</h3>
+            <div id="dashTags"></div>
+          </div>
+
+          <div class="dash-block">
+            <h3>자주 동반되는 신체 증상 TOP 3</h3>
+            <div id="dashSymptoms"></div>
+          </div>
+
+          <div class="dash-block">
+            <h3>가장 잦은 시간대</h3>
+            <div id="dashTime"></div>
+            <p class="dash-note" id="dashTimeNote"></p>
+          </div>
+
+          <div class="dash-block">
+            <h3>수면 · 카페인과의 연관성</h3>
+            <div id="dashCorr"></div>
+          </div>
+
+          <div class="dash-block">
+            <h3>가장 효과 좋았던 대처법</h3>
+            <div id="dashCoping"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" aria-labelledby="listTitle">
+        <div class="card-head">
+          <h2 id="listTitle">기록 목록</h2>
+          <span class="dash-updated" id="listCount">0건</span>
+        </div>
+        <div class="empty" id="listEmpty">아직 기록이 없어요. 첫 기록을 남겨 보세요.</div>
+        <div class="entry-list" id="entryList"></div>
+      </article>
+    </section>
+
+    <!-- ══════════ 탭 3 · 이해 · 자료실 ══════════ -->
+    <section class="panel" id="panel-learn" data-panel="learn" role="tabpanel" aria-label="이해와 자료실" hidden>
+      <article class="card" aria-labelledby="understandTitle">
+        <h2 id="understandTitle">공황발작과 공황장애, 쉽게 이해하기</h2>
+        <div class="compare">
+          <div class="compare-item">
+            <h3>공황발작</h3>
+            <p>갑자기 찾아오는 강한 공포와 신체 반응이에요. 교감신경의 투쟁-도피 반응이 급격히 치솟아 심장이 빨리 뛰고 숨이 가빠지며, 보통 10~20분 안에 최고조에 이른 뒤 가라앉습니다.</p>
+          </div>
+          <div class="compare-item">
+            <h3>공황장애</h3>
+            <p>공황발작이 반복되고, 또 올까 봐 불안해하는 예기불안과 함께 일상생활에 지장이 생기는 상태를 말합니다. 발작 자체보다 “다시 오지 않을까” 하는 두려움이 생활을 좁히는 경우가 많아요.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" aria-labelledby="safeTitle">
+        <h2 id="safeTitle">왜 죽거나 기절하지 않을까요?</h2>
+        <ul class="explain-list">
+          <li><b>심박수와 호흡이 빨라지는 건</b> 몸이 산소를 더 넉넉히 공급하려는 정상적인 반응이에요. 심장이 멈추거나 숨이 끊어지는 일이 아닙니다.</li>
+          <li><b>기절은 혈압이 떨어질 때</b> 일어나는데, 공황 순간의 혈압은 오히려 올라갑니다. 그래서 기절과는 반대 방향이에요.</li>
+          <li><b>손발 저림이나 어지러움</b>은 과호흡으로 이산화탄소가 잠시 적어지며 생기는 감각일 뿐, 위험한 신호가 아니에요.</li>
+          <li><b>이 증상은 파도처럼</b> 올라왔다가 반드시 내려갑니다. 지금 이 순간은 반드시 지나갑니다.</li>
+        </ul>
+      </article>
+
+      <article class="card" aria-labelledby="booksTitle">
+        <h2 id="booksTitle">검증된 추천 서적</h2>
+        <p class="card-sub">공황장애의 인지행동치료(CBT)를 중심으로, 임상에서 널리 쓰이는 책들이에요. 제목이나 ▾를 누르면 핵심 요약이 펼쳐져요.</p>
+        <div class="res-item">
+          <button type="button" class="res-head" aria-expanded="false" aria-controls="res-panel-book1">
+            <span class="res-head-txt">
+              <span class="res-title">『공황장애의 인지행동치료 : 불안과 공황의 극복 (제5판)』</span>
+              <span class="res-meta">David H. Barlow, Michelle G. Craske 지음 · 최병휘 옮김 · 시그마프레스 · 2025</span>
+            </span>
+            <span class="res-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-body">
+            <p class="res-desc">전 세계 임상에서 표준으로 쓰이는 CBT 워크북. 호흡 훈련, 인지 재구성, 노출, 자기기록법을 함께 다뤄요.</p>
+            <div class="res-panel" id="res-panel-book1" inert>
+              <div class="res-panel-inner">
+                <div class="res-sum">
+                  <span class="res-sum-label">핵심 요약</span>
+                  <p class="res-sum-why"><b>왜 도움이 되나요?</b> 공황이 올 때 ‘몸 감각 → 위험한가? → 공포 → 증상 강화’로 이어지는 악순환을 이해하고, 그 고리를 하나씩 끊는 연습을 직접 해 보게 해 줘요.</p>
+                  <ul class="res-sum-list">
+                    <li>심장 두근거림·숨 가쁨 같은 몸 감각을 ‘위험’이 아닌 ‘경보 오작동’으로 다시 해석하는 인지 재구성 훈련</li>
+                    <li>호흡 훈련과 점진적 노출로 피하던 상황을 조금씩 줄여 나가는 실습</li>
+                    <li>자기기록법으로 상황·강도·대처를 적으며 패턴을 파악 — 이 앱의 기록·분석과 같은 방식이에요</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="res-item">
+          <button type="button" class="res-head" aria-expanded="false" aria-controls="res-panel-book2">
+            <span class="res-head-txt">
+              <span class="res-title">『6주 안에 끝내는 공황장애의 인지행동치료』</span>
+              <span class="res-meta">Michelle G. Craske 지음 · 시그마프레스</span>
+            </span>
+            <span class="res-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-body">
+            <p class="res-desc">단기간에 스스로 실천할 수 있도록 구성한 실전 자기관리 워크북.</p>
+            <div class="res-panel" id="res-panel-book2" inert>
+              <div class="res-panel-inner">
+                <div class="res-sum">
+                  <span class="res-sum-label">핵심 요약</span>
+                  <p class="res-sum-why"><b>왜 도움이 되나요?</b> 6주 일정으로 나뉘어 있어 매주 하나씩 호흡·인지·노출 과제를 해 보며 내 속도에 맞춰 따라갈 수 있어요.</p>
+                  <ul class="res-sum-list">
+                    <li>1~2주: 공황의 원리를 이해하고 호흡·이완 훈련으로 몸의 각성을 낮추기</li>
+                    <li>3~4주: 몸 감각에 대한 잘못된 해석을 찾아 고치는 인지 재구성</li>
+                    <li>5~6주: 두려운 상황에 단계적으로 맞서기(노출)와 재발 예방 계획 세우기</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="res-item">
+          <button type="button" class="res-head" aria-expanded="false" aria-controls="res-panel-book3">
+            <span class="res-head-txt">
+              <span class="res-title">『공황장애 이해와 스스로 치유하기』</span>
+              <span class="res-meta">대한불안의학회 추천도서 · 2025.06 등록</span>
+            </span>
+            <span class="res-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-body">
+            <p class="res-desc">대한불안의학회가 추천하는, 공황장애를 쉽게 이해하고 스스로 돌보는 안내서.</p>
+            <div class="res-panel" id="res-panel-book3" inert>
+              <div class="res-panel-inner">
+                <div class="res-sum">
+                  <span class="res-sum-label">핵심 요약</span>
+                  <p class="res-sum-why"><b>왜 도움이 되나요?</b> 한국 임상 현실에 맞게 공황장애의 증상과 치료를 풀어 둬서, ‘내가 겪는 일이 무엇인지’ 차분히 이해하고 스스로 돌볼 수 있게 해 줘요.</p>
+                  <ul class="res-sum-list">
+                    <li>공황발작과 공황장애의 차이, 흔히 갖는 오해를 정리</li>
+                    <li>약물치료·인지행동치료·생활 습관 등 치료 선택지를 균형 있게 안내</li>
+                    <li>스스로 증상을 점검하고 병원 진료 때 활용할 수 있는 체크 내용</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="res-item">
+          <button type="button" class="res-head" aria-expanded="false" aria-controls="res-panel-book4">
+            <span class="res-head-txt">
+              <span class="res-title">『뇌과학을 이용한 마음챙김 기반 불안·우울 인지치료 워크북』</span>
+              <span class="res-meta">대한불안의학회 추천도서 · 2024.11 등록</span>
+            </span>
+            <span class="res-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-body">
+            <p class="res-desc">마음챙김과 뇌과학을 바탕으로 불안·우울을 스스로 다루는 워크북.</p>
+            <div class="res-panel" id="res-panel-book4" inert>
+              <div class="res-panel-inner">
+                <div class="res-sum">
+                  <span class="res-sum-label">핵심 요약</span>
+                  <p class="res-sum-why"><b>왜 도움이 되나요?</b> 불안할 때 머릿속에 떠오르는 생각에서 한 발 물러서는 연습을, 뇌과학 설명과 함께 차근차근 해 볼 수 있어요.</p>
+                  <ul class="res-sum-list">
+                    <li>뇌가 위험을 과장해 받아들이는 방식을 이해하고, 지금 감각에 주의를 두는 훈련 — 5-4-3-2-1 그라운딩과 이어져요</li>
+                    <li>생각은 사실이 아니라 ‘지나가는 사건’임을 알아차리는 탈중심화 연습</li>
+                    <li>호흡과 몸 감각 챙기기로 불안·우울 증상을 완화하는 실천 과제</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" aria-labelledby="papersTitle">
+        <h2 id="papersTitle">최신 논문 · 치료지침</h2>
+        <p class="card-sub">제목이나 ▾를 누르면 핵심 요약이 펼쳐지고, 링크로 원문 페이지를 열 수 있어요.</p>
+        <div class="res-item">
+          <button type="button" class="res-head" aria-expanded="false" aria-controls="res-panel-paper1">
+            <span class="res-head-txt">
+              <span class="res-title">Neural Mechanisms of Cognitive Behavioral Therapy Efficacy in Anxiety Disorders (fMRI Scoping Review)</span>
+              <span class="res-meta">Domínguez-Pérez 외 · Life · 2025.03</span>
+            </span>
+            <span class="res-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-body">
+            <p class="res-desc">CBT 후 편도체 과활성 감소 및 전전두엽(dmPFC·dlPFC) 감정 조절 효율 향상 확인.</p>
+            <div class="res-panel" id="res-panel-paper1" inert>
+              <div class="res-panel-inner">
+                <div class="res-sum">
+                  <span class="res-sum-label">핵심 요약</span>
+                  <p class="res-sum-why"><b>왜 도움이 되나요?</b> 인지행동치료가 뇌에서 실제로 어떤 변화를 만드는지 fMRI 연구를 모아 정리해, 치료가 효과가 있다는 근거를 뇌 수준에서 보여 줘요.</p>
+                  <ul class="res-sum-list">
+                    <li>CBT 이후 편도체의 과활성(위협에 대한 과민 반응)이 줄어드는 경향</li>
+                    <li>전전두엽(dmPFC·dlPFC)의 감정 조절 기능이 더 효율적으로 바뀜</li>
+                    <li>연구 대상과 설계가 다양해 아직은 예비적 결론이라는 한계도 함께 짚어요</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <a class="res-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11943557/" rel="noopener">논문 보기 (PMC)</a>
+          </div>
+        </div>
+        <div class="res-item">
+          <button type="button" class="res-head" aria-expanded="false" aria-controls="res-panel-paper2">
+            <span class="res-head-txt">
+              <span class="res-title">Neurocircuitry and Neuroanatomy in Panic Disorder: A Systematic Review</span>
+              <span class="res-meta">Kyriakoulis 외 · 2025.02</span>
+            </span>
+            <span class="res-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-body">
+            <p class="res-desc">뇌간·편도체 공포 회로의 과민성이 공황 반응을 유발하는 신경해부학 체계적 문헌고찰.</p>
+            <div class="res-panel" id="res-panel-paper2" inert>
+              <div class="res-panel-inner">
+                <div class="res-sum">
+                  <span class="res-sum-label">핵심 요약</span>
+                  <p class="res-sum-why"><b>왜 도움이 되나요?</b> 공황이 왜 ‘이유 없이’ 찾아오는지 뇌 회로 수준에서 이해할 수 있도록, 공황장애의 신경해부학 연구를 체계적으로 정리했어요.</p>
+                  <ul class="res-sum-list">
+                    <li>뇌간·편도체 등 공포 회로의 과민성이 공황 반응을 일으키는 핵심 기제</li>
+                    <li>전두엽의 조절 신호가 이 회로를 충분히 억제하지 못할 때 공황이 커짐</li>
+                    <li>감각·내장 신호를 위험으로 잘못 해석하는 과정이 공황장애의 특징</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <a class="res-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11916057/" rel="noopener">논문 보기 (PMC)</a>
+          </div>
+        </div>
+        <div class="res-item">
+          <button type="button" class="res-head" aria-expanded="false" aria-controls="res-panel-paper3">
+            <span class="res-head-txt">
+              <span class="res-title">Neurochemical and genetic factors in panic disorder: a systematic review</span>
+              <span class="res-meta">Moraes 외 · 2024.07</span>
+            </span>
+            <span class="res-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-body">
+            <p class="res-desc">GABA<sub>A</sub>·세로토닌 수용체 및 스트레스(HPA 축)와 공황장애의 연관성.</p>
+            <div class="res-panel" id="res-panel-paper3" inert>
+              <div class="res-panel-inner">
+                <div class="res-sum">
+                  <span class="res-sum-label">핵심 요약</span>
+                  <p class="res-sum-why"><b>왜 도움이 되나요?</b> 공황장애에 영향을 주는 신경전달물질과 유전·스트레스 요인을 한눈에 정리해, 약물치료와 생활 관리가 왜 중요한지 이해를 도와요.</p>
+                  <ul class="res-sum-list">
+                    <li>GABA<sub>A</sub>·세로토닌 수용체 기능 변화가 불안 조절에 관여</li>
+                    <li>HPA 축(스트레스 호르몬) 과활성과 만성 스트레스의 연관성</li>
+                    <li>유전적 소인이 있어도 환경과 치료로 조절할 수 있는 부분이 큼</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <a class="res-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11258274/" rel="noopener">논문 보기 (PMC)</a>
+          </div>
+        </div>
+        <div class="res-item">
+          <button type="button" class="res-head" aria-expanded="false" aria-controls="res-panel-paper4">
+            <span class="res-head-txt">
+              <span class="res-title">2018 한국형 공황장애 치료지침서: 정신사회적 치료전략</span>
+              <span class="res-meta">대한불안의학회</span>
+            </span>
+            <span class="res-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="res-body">
+            <p class="res-desc">개인·집단 CBT 최우선 권고 및 마음챙김 인지치료(MBCT) 1차 권고.</p>
+            <div class="res-panel" id="res-panel-paper4" inert>
+              <div class="res-panel-inner">
+                <div class="res-sum">
+                  <span class="res-sum-label">핵심 요약</span>
+                  <p class="res-sum-why"><b>왜 도움이 되나요?</b> 국내 전문가들이 공황장애 치료에서 어떤 정신사회적 치료를 우선 권하는지 정리한 지침이라, 지금 할 수 있는 치료법의 근거를 확인할 수 있어요.</p>
+                  <ul class="res-sum-list">
+                    <li>개인·집단 인지행동치료(CBT)를 최우선으로 권고</li>
+                    <li>마음챙김 인지치료(MBCT)를 1차 권고 치료전략으로 제시</li>
+                    <li>호흡·이완 훈련, 노출, 재발 예방 등 단계별 치료 전략 안내</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <a class="res-link" href="https://journal.anxiety.or.kr/html/?pmode=journal&amp;seq=254&amp;smode=view" rel="noopener">지침서 보기</a>
+          </div>
+        </div>
+      </article>
+
+      <footer class="help-footer">
+        <p><b>도움이 필요할 때</b></p>
+        <p>정신건강상담전화 <a href="tel:1577-0199">1577-0199</a> · <a href="tel:109">109</a></p>
+        <p class="foot-note">본 앱은 의료 진단이나 전문 치료를 대신하지 않는 자가 관리·안정 보조 도구입니다. 위 내용은 이해를 돕기 위한 정보예요.</p>
+      </footer>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="화면 이동">
+    <div class="tabbar-inner" role="tablist">
+      <button type="button" class="tab is-active" role="tab" data-tab="sos" aria-selected="true">지금 진정</button>
+      <button type="button" class="tab" role="tab" data-tab="log" aria-selected="false" tabindex="-1">기록 · 분석</button>
+      <button type="button" class="tab" role="tab" data-tab="learn" aria-selected="false" tabindex="-1">이해 · 자료</button>
+    </div>
+  </nav>
+</div>
+
+<div class="sheet-back" id="editSheetBack" hidden>
+  <div class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <div class="sheet-head">
+      <h2 id="editTitle" tabindex="-1">오감 항목 편집</h2>
+      <button type="button" class="sheet-close" id="editCloseX" aria-label="편집 닫기">✕</button>
+    </div>
+    <div class="sheet-tabs" id="editTabs" role="tablist" aria-label="감각 선택"></div>
+    <div class="sheet-body">
+      <p class="edit-note" id="editGoalNote"></p>
+      <div id="editList"></div>
+      <div class="edit-add">
+        <p class="edit-add-title" id="editAddTitle">새 항목 추가</p>
+        <div class="edit-add-row">
+          <input type="text" class="input edit-emoji-input" id="editEmoji" maxlength="8" placeholder="📱" aria-label="새 항목 이모지" autocomplete="off" enterkeyhint="next">
+          <input type="text" class="input edit-name-input" id="editName" maxlength="24" placeholder="예: 창밖 풍경" aria-label="새 항목 이름" autocomplete="off" enterkeyhint="done">
+        </div>
+        <p class="edit-msg" id="editMsg" role="status" hidden></p>
+        <div class="edit-add-actions">
+          <button type="button" class="btn ghost small" id="editReset">기본값 되돌리기</button>
+          <button type="button" class="btn soft small" id="editAddBtn">+ 추가</button>
+        </div>
+      </div>
+      <p class="edit-hint">추가·삭제한 내용은 ‘저장하기’를 누르면 이 기기에 남아요.</p>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn ghost" id="editCancel">닫기</button>
+      <button type="button" class="btn key" id="editSave">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const DAY = 86400000;
+  const ENTRY_PREFIX = 'entry:';
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function pad(n){ return String(n).padStart(2, '0'); }
+  function toLocalInputValue(d){
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function formatDT(ts){
+    const d = new Date(ts);
+    if (!isFinite(d.getTime())) return '';
+    const wd = ['일','월','화','수','목','금','토'][d.getDay()];
+    const now = new Date();
+    const h = d.getHours();
+    const ampm = h < 12 ? '오전' : '오후';
+    const hh = h % 12 || 12;
+    return (d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '년 ' : '') +
+      (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ') ' + ampm + ' ' + hh + ':' + pad(d.getMinutes());
+  }
+  function avg(arr){
+    if (!arr.length) return null;
+    return arr.reduce(function(a, b){ return a + b; }, 0) / arr.length;
+  }
+  function fmt1(v){ return v == null ? '–' : v.toFixed(1); }
+
+  /* ───────── 탭 전환 ───────── */
+  const tabs = $$('.tab');
+  const panels = $$('.panel');
+  function setTab(name, opts){
+    opts = opts || {};
+    panels.forEach(function(p){ p.hidden = p.dataset.panel !== name; });
+    tabs.forEach(function(t){
+      const on = t.dataset.tab === name;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    if (name !== 'sos') pauseBreath();
+    syncTouchPlay();
+    if (!opts.keepScroll) window.scrollTo(0, 0);
+    if (name === 'log'){
+      entries = loadEntries();
+      renderDashboard();
+      renderList();
+    }
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ setTab(t.dataset.tab); });
+  });
+
+  /* ───────── 토스트 ───────── */
+  let toastTimer = null;
+  function showToast(text){
+    const el = $('#toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('is-show'); }, 2600);
+  }
+
+  /* ───────── 시각적 호흡 가이드 ───────── */
+  const BREATH = {
+    '446': [['들이마시기', 4], ['멈추기', 4], ['길게 내쉬기', 6]],
+    '478': [['들이마시기', 4], ['멈추기', 7], ['길게 내쉬기', 8]]
+  };
+  const BREATH_SCALE_LOW = 0.68;
+  let breathMode = '446';
+  let breathRunning = false;
+  let breathPhase = 0;
+  let breathElapsed = 0;      // 경과 시간(초) at breathStartedAt
+  let breathStartedAt = 0;
+  let breathTimer = null;
+
+  const disc = $('#breathDisc');
+  const phaseEl = $('#breathPhase');
+  const countEl = $('#breathCount');
+  const hintEl = $('#breathHint');
+  const breathToggle = $('#breathToggle');
+
+  function phases(){ return BREATH[breathMode]; }
+  function phaseDur(i){ return phases()[i][1]; }
+  function phaseName(i){ return phases()[i][0]; }
+  function phaseScale(i){ return i === 2 ? BREATH_SCALE_LOW : 1; }
+  function modeHint(){
+    return phases().map(function(p){ return p[0] + ' ' + p[1] + '초'; }).join(' → ');
+  }
+  function renderBreathCopy(elapsed){
+    const dur = phaseDur(breathPhase);
+    const e = (typeof elapsed === 'number') ? elapsed : breathElapsed + (breathRunning ? (performance.now() - breathStartedAt) / 1000 : 0);
+    const rem = Math.max(0, dur - e);
+    const shown = Math.max(1, Math.ceil(rem - 0.0001));
+    phaseEl.textContent = phaseName(breathPhase) + ' ' + dur + '초';
+    countEl.textContent = String(shown);
+  }
+  function setDisc(scale, dur, immediate){
+    if (immediate){
+      disc.style.transition = 'none';
+      disc.style.transform = 'scale(' + scale + ')';
+      void disc.offsetWidth;
+    } else {
+      disc.style.transition = 'transform ' + dur + 's cubic-bezier(.37,0,.63,1)';
+      disc.style.transform = 'scale(' + scale + ')';
+    }
+  }
+  function enterBreathPhase(i){
+    const dur = phaseDur(i);
+    if (i === 0){
+      setDisc(1, dur, false);
+    } else if (i === 1){
+      setDisc(1, 0.25, false);
+    } else {
+      setDisc(BREATH_SCALE_LOW, dur, false);
+    }
+  }
+  function resetBreath(){
+    clearInterval(breathTimer);
+    breathTimer = null;
+    breathRunning = false;
+    breathPhase = 0;
+    breathElapsed = 0;
+    breathStartedAt = 0;
+    setDisc(BREATH_SCALE_LOW, 0, true);
+    phaseEl.textContent = phaseName(0) + ' ' + phaseDur(0) + '초';
+    countEl.textContent = String(phaseDur(0));
+    hintEl.textContent = modeHint();
+    breathToggle.textContent = '호흡 시작';
+    breathToggle.setAttribute('aria-pressed', 'false');
+    breathToggle.classList.remove('is-running');
+  }
+  function readDiscScale(){
+    const t = getComputedStyle(disc).transform;
+    if (!t || t === 'none') return phaseScale(breathPhase);
+    const m = t.match(/matrix\(([^)]+)\)/);
+    if (m){
+      const v = parseFloat(m[1]);
+      if (isFinite(v)) return v;
+    }
+    const m3 = t.match(/matrix3d\(([^)]+)\)/);
+    if (m3){
+      const v = parseFloat(m3[1]);
+      if (isFinite(v)) return v;
+    }
+    return phaseScale(breathPhase);
+  }
+  function tickBreath(){
+    if (!breathRunning) return;
+    const now = performance.now();
+    let elapsed = breathElapsed + (now - breathStartedAt) / 1000;
+    let dur = phaseDur(breathPhase);
+    while (elapsed >= dur){
+      elapsed -= dur;
+      breathPhase = (breathPhase + 1) % 3;
+      breathElapsed = elapsed;
+      breathStartedAt = now;
+      enterBreathPhase(breathPhase);
+      dur = phaseDur(breathPhase);
+    }
+    renderBreathCopy(elapsed);
+  }
+  function startBreath(){
+    if (breathRunning) return;
+    const dur = phaseDur(breathPhase);
+    const rem = Math.max(0.15, dur - breathElapsed);
+    setDisc(phaseScale(breathPhase), rem, false);
+    breathRunning = true;
+    breathStartedAt = performance.now();
+    breathTimer = setInterval(tickBreath, 100);
+    breathToggle.textContent = '일시정지';
+    breathToggle.setAttribute('aria-pressed', 'true');
+    breathToggle.classList.add('is-running');
+    hintEl.textContent = '원이 커지면 들이마시고, 멈춘 뒤, 줄어들 때 길게 내쉬어요.';
+    renderBreathCopy(breathElapsed);
+  }
+  function pauseBreath(){
+    if (!breathRunning) return;
+    breathRunning = false;
+    const now = performance.now();
+    let elapsed = breathElapsed + (now - breathStartedAt) / 1000;
+    let dur = phaseDur(breathPhase);
+    while (elapsed >= dur){
+      elapsed -= dur;
+      breathPhase = (breathPhase + 1) % 3;
+      dur = phaseDur(breathPhase);
+    }
+    breathElapsed = elapsed;
+    clearInterval(breathTimer);
+    breathTimer = null;
+    const sc = readDiscScale();
+    disc.style.transition = 'none';
+    disc.style.transform = 'scale(' + sc + ')';
+    void disc.offsetWidth;
+    breathToggle.textContent = '계속하기';
+    breathToggle.setAttribute('aria-pressed', 'false');
+    breathToggle.classList.remove('is-running');
+    renderBreathCopy(elapsed);
+  }
+  breathToggle.addEventListener('click', function(){
+    if (breathRunning) pauseBreath(); else startBreath();
+  });
+  $$('.seg-btn[data-breath-mode]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const m = b.dataset.breathMode;
+      if (m === breathMode) return;
+      breathMode = m;
+      $$('.seg-btn[data-breath-mode]').forEach(function(x){
+        const on = x.dataset.breathMode === m;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      resetBreath();
+    });
+  });
+
+  /* ───────── 5-4-3-2-1 오감 그라운딩 (이모지 칩 + 개인 편집) ───────── */
+  const GROUND_KEY_PREFIX = 'grounding:';
+  const GROUND_DEFS = [
+    { key:'sight', emoji:'👀', label:'보이는 것', n:5, items:[
+      { emoji:'📱', name:'폰' }, { emoji:'🪑', name:'의자' }, { emoji:'🪟', name:'창문' }, { emoji:'💡', name:'조명' }, { emoji:'🚪', name:'문' },
+      { emoji:'🌱', name:'식물' }, { emoji:'☕', name:'컵' }, { emoji:'👟', name:'신발' }, { emoji:'☁️', name:'하늘' }, { emoji:'🌳', name:'나무' }
+    ]},
+    { key:'touch', emoji:'✋', label:'만져지는 것', n:4, items:[
+      { emoji:'👕', name:'내 옷감' }, { emoji:'🪑', name:'의자·바닥' }, { emoji:'📱', name:'매끈한 폰' }, { emoji:'💧', name:'차가운 물' },
+      { emoji:'🖐️', name:'내 손' }, { emoji:'🌬️', name:'바람·공기' }, { emoji:'🛋️', name:'이불·쿠션' }
+    ]},
+    { key:'sound', emoji:'👂', label:'들리는 것', n:3, items:[
+      { emoji:'💧', name:'물소리' }, { emoji:'🚗', name:'자동차' }, { emoji:'🐱', name:'고양이' }, { emoji:'💨', name:'내 숨소리' },
+      { emoji:'🌬️', name:'에어컨·바람' }, { emoji:'🗣️', name:'사람 말소리' }, { emoji:'🎵', name:'음악·TV' }, { emoji:'⏰', name:'시계·생활음' }
+    ]},
+    { key:'smell', emoji:'👃', label:'느껴지는 냄새', n:2, items:[
+      { emoji:'☕', name:'커피·차' }, { emoji:'🧼', name:'비누·세제' }, { emoji:'🌿', name:'풀·식물' },
+      { emoji:'🍞', name:'음식 냄새' }, { emoji:'🌬️', name:'바깥 공기' }, { emoji:'🌸', name:'섬유유연제' }
+    ]},
+    { key:'taste', emoji:'👅', label:'입안의 맛·감각', n:1, items:[
+      { emoji:'💧', name:'물 한 모금' }, { emoji:'🍬', name:'사탕·민트' }, { emoji:'☕', name:'차·음료' }, { emoji:'😮', name:'침 삼키기' }
+    ]}
+  ];
+  const GROUND_STAGES = GROUND_DEFS.length; // 5단계
+  const groundItems = {};
+  const groundSelected = new Set(); // '감각키|항목 이름'
+  const groundGroupsEl = $('#groundGroups');
+  let groundWasDone = {};
+
+  function cloneItems(list){
+    return list.map(function(it){ return { emoji: it.emoji || '', name: it.name }; });
+  }
+  function defaultItems(g){
+    return g.items.map(function(it){ return { emoji: it.emoji, name: it.name }; });
+  }
+  function loadSenseItems(key){
+    try {
+      const raw = localStorage.getItem(GROUND_KEY_PREFIX + key);
+      if (raw == null) return null;
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return null;
+      const out = [];
+      arr.forEach(function(it){
+        if (!it || typeof it !== 'object') return;
+        const name = typeof it.name === 'string' ? it.name.trim() : '';
+        const emoji = typeof it.emoji === 'string' ? it.emoji.trim() : '';
+        if (!name) return;
+        out.push({ emoji: emoji, name: name });
+      });
+      return out;
+    } catch (e) { return null; }
+  }
+  function loadGroundItems(){
+    GROUND_DEFS.forEach(function(g){
+      const saved = loadSenseItems(g.key);
+      groundItems[g.key] = saved === null ? defaultItems(g) : saved;
+    });
+  }
+  function groundId(key, name){ return key + '|' + name; }
+  function selectedInSense(key){
+    let c = 0;
+    (groundItems[key] || []).forEach(function(it){
+      if (groundSelected.has(groundId(key, it.name))) c++;
+    });
+    return c;
+  }
+  function senseDone(g){
+    return selectedInSense(g.key) >= g.n;
+  }
+
+  function renderGroundChips(g){
+    const wrap = groundGroupsEl.querySelector('.ground-chips[data-chips="' + g.key + '"]');
+    if (!wrap) return;
+    const list = groundItems[g.key] || [];
+    wrap.innerHTML = '';
+    if (!list.length){
+      const p = document.createElement('p');
+      p.className = 'ground-empty';
+      p.textContent = '항목이 없어요. ✏️ 항목 편집에서 추가해 보세요.';
+      wrap.appendChild(p);
+      return;
+    }
+    list.forEach(function(it){
+      const id = groundId(g.key, it.name);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'g-chip';
+      b.dataset.g = id;
+      b.setAttribute('aria-pressed', groundSelected.has(id) ? 'true' : 'false');
+      if (it.emoji){
+        const em = document.createElement('span');
+        em.className = 'chip-em';
+        em.setAttribute('aria-hidden', 'true');
+        em.textContent = it.emoji;
+        b.appendChild(em);
+      }
+      const tx = document.createElement('span');
+      tx.className = 'chip-t';
+      tx.textContent = it.name;
+      b.appendChild(tx);
+      wrap.appendChild(b);
+    });
+  }
+
+  function buildGround(){
+    GROUND_DEFS.forEach(function(g){
+      const group = document.createElement('div');
+      group.className = 'ground-group';
+      group.dataset.group = g.key;
+
+      const head = document.createElement('div');
+      head.className = 'ground-head';
+      const h3 = document.createElement('h3');
+      const emoji = document.createElement('span');
+      emoji.className = 'g-emoji';
+      emoji.setAttribute('aria-hidden', 'true');
+      emoji.textContent = g.emoji;
+      h3.appendChild(emoji);
+      h3.appendChild(document.createTextNode(g.label));
+
+      const right = document.createElement('div');
+      right.className = 'ground-head-right';
+      const cnt = document.createElement('span');
+      cnt.className = 'ground-group-count';
+      cnt.textContent = '0/' + g.n;
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'g-edit-btn';
+      edit.dataset.editSense = g.key;
+      edit.setAttribute('aria-label', g.label + ' 항목 편집');
+      edit.textContent = '✏️';
+      right.appendChild(cnt);
+      right.appendChild(edit);
+      head.appendChild(h3);
+      head.appendChild(right);
+
+      const chips = document.createElement('div');
+      chips.className = 'ground-chips';
+      chips.dataset.chips = g.key;
+      chips.setAttribute('role', 'group');
+      chips.setAttribute('aria-label', g.label + ' 항목');
+
+      group.appendChild(head);
+      group.appendChild(chips);
+      groundGroupsEl.appendChild(group);
+      renderGroundChips(g);
+    });
+  }
+
+  function updateGround(opts){
+    opts = opts || {};
+    let stages = 0;
+    GROUND_DEFS.forEach(function(g){
+      const groupEl = groundGroupsEl.querySelector('[data-group="' + g.key + '"]');
+      if (!groupEl) return;
+      const c = selectedInSense(g.key);
+      const done = c >= g.n;
+      if (done) stages++;
+      groupEl.classList.toggle('is-complete', done);
+      const cnt = groupEl.querySelector('.ground-group-count');
+      if (cnt) cnt.textContent = done ? (g.n + '/' + g.n + ' 완료!') : (c + '/' + g.n);
+      $$('.g-chip', groupEl).forEach(function(btn){
+        const on = groundSelected.has(btn.dataset.g);
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (opts.toast && done && !groundWasDone[g.key]){
+        showToast(g.emoji + ' ' + g.label + ' ' + g.n + '/' + g.n + ' 완료!');
+      }
+      groundWasDone[g.key] = done;
+    });
+    $('#groundFill').style.width = (stages / GROUND_STAGES * 100) + '%';
+    $('#groundCount').textContent = String(stages);
+    $('#groundProgress').setAttribute('aria-valuenow', String(stages));
+    $('#groundDone').hidden = stages !== GROUND_STAGES;
+    $('#groundReset').hidden = groundSelected.size === 0;
+  }
+  groundGroupsEl.addEventListener('click', function(ev){
+    const editBtn = ev.target.closest('[data-edit-sense]');
+    if (editBtn){ openEditor(editBtn.dataset.editSense); return; }
+    const btn = ev.target.closest('.g-chip');
+    if (!btn) return;
+    const id = btn.dataset.g;
+    if (groundSelected.has(id)) groundSelected.delete(id); else groundSelected.add(id);
+    updateGround({ toast: true });
+  });
+  function resetGround(){
+    groundSelected.clear();
+    updateGround();
+  }
+  $('#groundReset').addEventListener('click', resetGround);
+  $('#groundResetDone').addEventListener('click', resetGround);
+  $('#groundEdit').addEventListener('click', function(){
+    const target = GROUND_DEFS.find(function(g){ return !senseDone(g); });
+    openEditor(target ? target.key : lastEditKey);
+  });
+
+  /* ───────── 오감 항목 편집 시트 ───────── */
+  const editSheetBack = $('#editSheetBack');
+  const editSheetEl = $('#editSheet');
+  const editTabsEl = $('#editTabs');
+  const editListEl = $('#editList');
+  const editGoalNoteEl = $('#editGoalNote');
+  const editAddTitleEl = $('#editAddTitle');
+  const editEmojiEl = $('#editEmoji');
+  const editNameEl = $('#editName');
+  const editMsgEl = $('#editMsg');
+  const editResetBtn = $('#editReset');
+  const editAddBtn = $('#editAddBtn');
+  const EDIT_MAX_ITEMS = 24;
+  let editDraft = null;
+  let editKey = 'sight';
+  let lastEditKey = 'sight';
+  let editReturnFocus = null;
+
+  function groundDef(key){
+    return GROUND_DEFS.find(function(g){ return g.key === key; }) || GROUND_DEFS[0];
+  }
+  function hideEditMsg(){
+    editMsgEl.hidden = true;
+    editMsgEl.textContent = '';
+    editMsgEl.classList.remove('is-error');
+  }
+  function showEditMsg(text, isError){
+    editMsgEl.textContent = text;
+    editMsgEl.classList.toggle('is-error', !!isError);
+    editMsgEl.hidden = false;
+  }
+  function openEditor(senseKey){
+    editKey = GROUND_DEFS.some(function(g){ return g.key === senseKey; }) ? senseKey : 'sight';
+    lastEditKey = editKey;
+    editDraft = {};
+    GROUND_DEFS.forEach(function(g){ editDraft[g.key] = cloneItems(groundItems[g.key] || []); });
+    editEmojiEl.value = '';
+    editNameEl.value = '';
+    hideEditMsg();
+    renderEditor();
+    editReturnFocus = document.activeElement;
+    editSheetBack.hidden = false;
+    document.body.classList.add('sheet-open');
+    requestAnimationFrame(function(){ $('#editTitle').focus(); });
+  }
+  function closeEditor(){
+    editSheetBack.hidden = true;
+    document.body.classList.remove('sheet-open');
+    editDraft = null;
+    if (editReturnFocus && editReturnFocus.focus){
+      try { editReturnFocus.focus(); } catch (e) {}
+    }
+    editReturnFocus = null;
+  }
+  function renderEditor(){
+    const g = groundDef(editKey);
+    editTabsEl.innerHTML = GROUND_DEFS.map(function(def){
+      const on = def.key === editKey;
+      return '<button type="button" class="sheet-tab' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-sense-tab="' + def.key + '">' +
+        '<span aria-hidden="true">' + def.emoji + '</span>' + esc(def.label) + '</button>';
+    }).join('');
+    editGoalNoteEl.textContent = g.label + ' · 목표 ' + g.n + '개 · 지금 ' + (editDraft[editKey] || []).length + '개 (기본 ' + g.items.length + '개)';
+    editAddTitleEl.textContent = g.label + '에 새 항목 추가';
+    const list = editDraft[editKey] || [];
+    if (!list.length){
+      editListEl.innerHTML = '<p class="edit-empty">항목이 모두 지워졌어요. 아래에서 새 항목을 추가하거나 ‘기본값 되돌리기’를 눌러 보세요.</p>';
+      return;
+    }
+    editListEl.innerHTML = '<ul class="edit-list">' + list.map(function(it, i){
+      return '<li class="edit-item">' +
+        '<span class="edit-item-txt">' +
+          (it.emoji ? '<span class="em" aria-hidden="true">' + esc(it.emoji) + '</span>' : '') +
+          '<span class="edit-item-name">' + esc(it.name) + '</span>' +
+        '</span>' +
+        '<button type="button" class="edit-del" data-edit-del="' + i + '" aria-label="' + esc(it.name) + ' 삭제">삭제</button>' +
+      '</li>';
+    }).join('') + '</ul>';
+  }
+  function addEditItem(){
+    const list = editDraft ? editDraft[editKey] : null;
+    const name = editNameEl.value.trim().replace(/\s+/g, ' ');
+    let emoji = editEmojiEl.value.trim();
+    if (!name){
+      showEditMsg('항목 이름을 적어 주세요.', true);
+      editNameEl.focus();
+      return;
+    }
+    if (!list){
+      showEditMsg('잠시 후 다시 시도해 주세요.', true);
+      return;
+    }
+    if (list.length >= EDIT_MAX_ITEMS){
+      showEditMsg('한 감각에는 ' + EDIT_MAX_ITEMS + '개까지 넣을 수 있어요.', true);
+      return;
+    }
+    if (list.some(function(it){ return it.name === name; })){
+      showEditMsg('이미 있는 항목이에요.', true);
+      editNameEl.focus();
+      return;
+    }
+    if (emoji.length > 12) emoji = Array.from(emoji).slice(0, 4).join('');
+    list.push({ emoji: emoji, name: name });
+    editEmojiEl.value = '';
+    editNameEl.value = '';
+    renderEditor();
+    showEditMsg('‘' + name + '’ 항목을 추가했어요. ‘저장하기’를 누르면 반영돼요.', false);
+    editNameEl.focus();
+  }
+  editTabsEl.addEventListener('click', function(ev){
+    const tab = ev.target.closest('[data-sense-tab]');
+    if (!tab) return;
+    editKey = tab.dataset.senseTab;
+    lastEditKey = editKey;
+    hideEditMsg();
+    renderEditor();
+  });
+  editListEl.addEventListener('click', function(ev){
+    const del = ev.target.closest('[data-edit-del]');
+    if (!del) return;
+    const i = Number(del.dataset.editDel);
+    const list = editDraft ? (editDraft[editKey] || []) : [];
+    if (!list[i]) return;
+    const removed = list.splice(i, 1)[0];
+    renderEditor();
+    showEditMsg('‘' + removed.name + '’ 항목을 지웠어요. ‘저장하기’를 누르면 반영돼요.', false);
+  });
+  editAddBtn.addEventListener('click', addEditItem);
+  editNameEl.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter'){ ev.preventDefault(); addEditItem(); }
+  });
+  editEmojiEl.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter'){ ev.preventDefault(); addEditItem(); }
+  });
+  editResetBtn.addEventListener('click', function(){
+    if (!editDraft) return;
+    const g = groundDef(editKey);
+    editDraft[editKey] = defaultItems(g);
+    renderEditor();
+    showEditMsg('‘' + g.label + '’을 기본값 ' + g.items.length + '개로 되돌렸어요. ‘저장하기’를 누르면 반영돼요.', false);
+  });
+  function saveEditor(){
+    if (!editDraft) return;
+    GROUND_DEFS.forEach(function(g){
+      const list = cloneItems(editDraft[g.key] || []);
+      const def = g.items;
+      const isDefault = list.length === def.length && list.every(function(it, i){
+        return it.emoji === def[i].emoji && it.name === def[i].name;
+      });
+      try {
+        if (isDefault) localStorage.removeItem(GROUND_KEY_PREFIX + g.key);
+        else localStorage.setItem(GROUND_KEY_PREFIX + g.key, JSON.stringify(list));
+      } catch (e) {}
+      groundItems[g.key] = list;
+      renderGroundChips(g);
+    });
+    Array.from(groundSelected).forEach(function(id){
+      const cut = id.indexOf('|');
+      const k = id.slice(0, cut);
+      const nm = id.slice(cut + 1);
+      const list = groundItems[k] || [];
+      if (!list.some(function(it){ return it.name === nm; })) groundSelected.delete(id);
+    });
+    groundWasDone = {};
+    closeEditor();
+    updateGround();
+    showToast('오감 항목을 저장했어요.');
+  }
+  $('#editSave').addEventListener('click', saveEditor);
+  $('#editCancel').addEventListener('click', closeEditor);
+  $('#editCloseX').addEventListener('click', closeEditor);
+  editSheetBack.addEventListener('click', function(ev){
+    if (ev.target === editSheetBack) closeEditor();
+  });
+  document.addEventListener('keydown', function(ev){
+    if (editSheetBack.hidden) return;
+    if (ev.key === 'Escape'){ ev.preventDefault(); closeEditor(); return; }
+    if (ev.key === 'Tab'){
+      const focusables = $$('button, input, [href]', editSheetEl).filter(function(el){
+        return !el.disabled && el.offsetParent !== null;
+      });
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (ev.shiftKey && document.activeElement === first){ ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last){ ev.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ───────── 손끝 진정 모드 (실타래 · 말랑이 · 워리스톤) ───────── */
+  const touchCardEl = $('.touch-card');
+  const ftModeBtns = $$('.ft-mode');
+  const ftPanelEls = $$('.ft-panel');
+  const reduceMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let ftMode = 'yarn';
+
+  function prefersReducedMotion(){
+    return !!(reduceMotionMq && reduceMotionMq.matches);
+  }
+  function cssVarOf(el, name, fallback){
+    try {
+      const v = getComputedStyle(el).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (e) { return fallback; }
+  }
+  function spawnTouchRing(container, x, y, cls){
+    if (!container) return;
+    const ring = document.createElement('span');
+    ring.className = cls;
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    container.appendChild(ring);
+    let removed = false;
+    const remove = function(){
+      if (removed) return;
+      removed = true;
+      if (ring.parentNode) ring.parentNode.removeChild(ring);
+    };
+    ring.addEventListener('animationend', remove);
+    setTimeout(remove, 1300);
+  }
+
+  /* ··· 🧶 엉킨 실타래 풀기 ··· */
+  const yarnCanvas = $('#yarnCanvas');
+  const yarnCtx = yarnCanvas ? yarnCanvas.getContext('2d') : null;
+  const yarnStatusEl = $('#yarnStatus');
+  const yarnResetBtn = $('#yarnReset');
+  const YARN_P = [0.2, 0.4, 0.6, 0.8];
+  const YARN_DIR = [0.13, -0.14, 0.11, -0.13];
+  const YARN_DEFAULT_STATUS = '엉킨 실타래를 손끝으로 천천히 문질러 보세요.';
+  const YARN_PROGRESS_STATUS = '천천히 풀리고 있어요';
+  const YARN_DONE_STATUS = '깔끔하게 풀렸어요';
+  const yarnState = {
+    untied: [0, 0, 0, 0],
+    bursts: [],
+    w: 0, h: 0, dpr: 1,
+    dragging: false,
+    lastX: 0, lastY: 0,
+    rafId: 0,
+    looping: false
+  };
+
+  function yarnBasePoint(t, offNorm, W, H){
+    const x = W * (0.09 + 0.82 * t);
+    const y = H * (0.57 - 0.12 * t + 0.04 * Math.sin(t * Math.PI * 1.5) + offNorm);
+    return { x: x, y: y };
+  }
+  function yarnKnotCenter(k, W, H){
+    const b = yarnBasePoint(YARN_P[k], 0, W, H);
+    return { x: b.x, y: b.y + YARN_DIR[k] * H };
+  }
+  function yarnAllUntied(){
+    return yarnState.untied.every(function(u){ return u >= 1; });
+  }
+  function yarnRemaining(){
+    return yarnState.untied.filter(function(u){ return u < 1; }).length;
+  }
+  function updateYarnAria(){
+    if (!yarnCanvas) return;
+    const left = yarnRemaining();
+    yarnCanvas.setAttribute('aria-label', left === 0
+      ? '엉킨 실타래가 깔끔하게 풀렸어요.'
+      : '엉킨 실타래. 남은 매듭 ' + left + '개. 손가락으로 매듭을 천천히 문질러 풀어 보세요.');
+  }
+  function syncYarnStatus(){
+    if (yarnAllUntied()){
+      yarnStatusEl.textContent = YARN_DONE_STATUS;
+      yarnResetBtn.hidden = false;
+    } else {
+      yarnResetBtn.hidden = true;
+      yarnStatusEl.textContent = (yarnState.dragging || yarnState.untied.some(function(u){ return u > 0; }))
+        ? YARN_PROGRESS_STATUS : YARN_DEFAULT_STATUS;
+    }
+    updateYarnAria();
+  }
+  function drawYarn(now){
+    if (!yarnCtx || !yarnState.w || !yarnState.h) return;
+    const W = yarnState.w, H = yarnState.h;
+    const ctx = yarnCtx;
+    ctx.setTransform(yarnState.dpr, 0, 0, yarnState.dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const pal = [
+      cssVarOf(yarnCanvas, '--yarn-1', '#7FB3A1'),
+      cssVarOf(yarnCanvas, '--yarn-2', '#D9A98F'),
+      cssVarOf(yarnCanvas, '--yarn-3', '#8FA9C4')
+    ];
+    const halo = cssVarOf(yarnCanvas, '--yarn-halo', 'rgba(45,90,76,.10)');
+    const ringColor = cssVarOf(yarnCanvas, '--yarn-ring', 'rgba(45,90,76,.30)');
+    const time = now || 0;
+    const mess = yarnState.untied.map(function(u){ return Math.max(0, 1 - u); });
+    const scale = Math.min(W, 340) / 300;
+    const reduced = prefersReducedMotion();
+
+    /* 매듭 둘레의 은은한 안내 빛 */
+    for (let k = 0; k < 4; k++){
+      if (mess[k] < 0.03) continue;
+      const c = yarnKnotCenter(k, W, H);
+      const pulse = reduced ? 0.5 : (Math.sin(time * 0.0021 + k * 1.3) * 0.5 + 0.5);
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, (25 + pulse * 5) * scale, 0, Math.PI * 2);
+      ctx.fillStyle = halo;
+      ctx.globalAlpha = 0.7 + pulse * 0.3;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    /* 실 3가닥 */
+    const gap = Math.max(5, H * 0.032);
+    for (let s = 0; s < 3; s++){
+      const off = ((s - 1) * gap) / H;
+      ctx.beginPath();
+      const N = 150;
+      for (let i = 0; i <= N; i++){
+        const t = i / N;
+        const b = yarnBasePoint(t, off, W, H);
+        let dy = Math.sin(t * Math.PI * 2.1 + s * 0.9) * H * 0.012;
+        for (let k = 0; k < 4; k++){
+          const d = (t - YARN_P[k]) / 0.075;
+          if (Math.abs(d) < 1.8 && mess[k] > 0.001){
+            const env = Math.exp(-d * d * 1.5);
+            dy += mess[k] * env * Math.sin(d * 4.4 + k * 1.9 + s * 1.15) * H * 0.10;
+          }
+        }
+        const x = b.x;
+        const y = b.y + dy;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 5.2 * scale + 0.6;
+      ctx.strokeStyle = pal[s];
+      ctx.globalAlpha = 0.96;
+      ctx.stroke();
+      ctx.lineWidth = Math.max(1, 1.3 * scale);
+      ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+      ctx.globalAlpha = 1;
+      ctx.stroke();
+    }
+
+    /* 매듭 고리 (풀리면 작아지며 사라짐) */
+    for (let k = 0; k < 4; k++){
+      if (mess[k] < 0.025) continue;
+      const c = yarnKnotCenter(k, W, H);
+      const R = (17 + 7 * mess[k]) * scale;
+      const turns = 1.65;
+      const steps = 70;
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++){
+        const f = i / steps;
+        const a = f * Math.PI * 2 * turns + k * 0.8;
+        const rr = R * mess[k] * (0.3 + 0.7 * f);
+        const x = c.x + Math.cos(a) * rr * 1.12;
+        const y = c.y + Math.sin(a) * rr * 0.8;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 5.2 * scale + 0.6;
+      ctx.strokeStyle = pal[k % 3];
+      ctx.globalAlpha = 0.96;
+      ctx.stroke();
+      ctx.lineWidth = Math.max(1, 1.3 * scale);
+      ctx.strokeStyle = 'rgba(255,255,255,0.30)';
+      ctx.globalAlpha = 1;
+      ctx.stroke();
+    }
+
+    /* 매듭이 풀릴 때 퍼지는 잔잔한 파동 */
+    const fadeMs = 700;
+    const still = [];
+    for (let i = 0; i < yarnState.bursts.length; i++){
+      const b = yarnState.bursts[i];
+      const age = time - b.start;
+      if (age < 0){ still.push(b); continue; }
+      if (age > fadeMs) continue;
+      const f = age / fadeMs;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, (14 + 44 * f) * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = (1 - f) * 0.8;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      still.push(b);
+    }
+    yarnState.bursts = still;
+  }
+  function yarnFrame(now){
+    if (!yarnState.looping) return;
+    drawYarn(now);
+    yarnState.rafId = requestAnimationFrame(yarnFrame);
+  }
+  function startYarnLoop(){
+    if (!yarnCtx || yarnState.looping) return;
+    if (prefersReducedMotion()){ drawYarn(0); return; }
+    yarnState.looping = true;
+    yarnState.rafId = requestAnimationFrame(yarnFrame);
+  }
+  function stopYarnLoop(){
+    yarnState.looping = false;
+    if (yarnState.rafId) cancelAnimationFrame(yarnState.rafId);
+    yarnState.rafId = 0;
+  }
+  function fitYarnCanvas(){
+    if (!yarnCanvas) return;
+    const rect = yarnCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const pw = Math.round(rect.width * dpr), ph = Math.round(rect.height * dpr);
+    if (yarnCanvas.width !== pw || yarnCanvas.height !== ph){
+      yarnCanvas.width = pw;
+      yarnCanvas.height = ph;
+    }
+    yarnState.w = rect.width;
+    yarnState.h = rect.height;
+    yarnState.dpr = dpr;
+    drawYarn(performance.now());
+  }
+  function yarnPoint(ev){
+    const r = yarnCanvas.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  }
+  function applyYarnRubbing(x, y, dist){
+    if (dist <= 0) return;
+    const W = yarnState.w, H = yarnState.h;
+    /* 한 번의 움직임은 가장 가까운 매듭 하나에만 닿아, 매듭이 한 단계씩 차례로 풀려요. */
+    let best = -1, bestFactor = 0;
+    let nearestD = Infinity;
+    for (let k = 0; k < 4; k++){
+      if (yarnState.untied[k] >= 1) continue;
+      const c = yarnKnotCenter(k, W, H);
+      const d = Math.hypot(x - c.x, y - c.y);
+      if (d < nearestD){ nearestD = d; best = k; }
+    }
+    if (best < 0) return;
+    if (nearestD <= 118){
+      bestFactor = nearestD <= 40 ? 1 : Math.max(0.22, 1 - (nearestD - 40) / 150);
+    } else {
+      /* 매듭에서 조금 떨어진 실가닥을 문질러도 근처 매듭이 조금씩 풀려요. */
+      const tApprox = Math.max(0, Math.min(1, (x / W - 0.09) / 0.82));
+      const b = yarnBasePoint(tApprox, 0, W, H);
+      const dLine = Math.abs(y - b.y);
+      let nearestX = -1, nd = Infinity;
+      for (let k = 0; k < 4; k++){
+        if (yarnState.untied[k] >= 1) continue;
+        const c = yarnKnotCenter(k, W, H);
+        const d = Math.abs(x - c.x);
+        if (d < nd){ nd = d; nearestX = k; }
+      }
+      if (nearestX < 0 || dLine > 70 || nd > W * 0.3) return;
+      best = nearestX;
+      bestFactor = 0.35;
+    }
+    const before = yarnState.untied[best];
+    const next = Math.min(1, before + dist * 0.0042 * bestFactor);
+    yarnState.untied[best] = next;
+    if (before < 1 && next >= 1){
+      const c = yarnKnotCenter(best, W, H);
+      yarnState.bursts.push({ x: c.x, y: c.y, start: performance.now() });
+      const anyLeft = yarnState.untied.some(function(u){ return u < 1; });
+      yarnStatusEl.textContent = anyLeft ? YARN_PROGRESS_STATUS : YARN_DONE_STATUS;
+      yarnResetBtn.hidden = anyLeft;
+      updateYarnAria();
+    }
+    if (!yarnState.looping) drawYarn(performance.now());
+  }
+  if (yarnCanvas){
+    yarnCanvas.addEventListener('pointerdown', function(ev){
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      ev.preventDefault();
+      yarnState.dragging = true;
+      try { yarnCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+      const p = yarnPoint(ev);
+      yarnState.lastX = p.x; yarnState.lastY = p.y;
+      syncYarnStatus();
+      if (!yarnState.looping) drawYarn(performance.now());
+    });
+    yarnCanvas.addEventListener('pointermove', function(ev){
+      if (!yarnState.dragging) return;
+      ev.preventDefault();
+      const p = yarnPoint(ev);
+      const dist = Math.hypot(p.x - yarnState.lastX, p.y - yarnState.lastY);
+      yarnState.lastX = p.x; yarnState.lastY = p.y;
+      applyYarnRubbing(p.x, p.y, dist);
+    });
+    const endYarnDrag = function(ev){
+      if (!yarnState.dragging) return;
+      yarnState.dragging = false;
+      try { yarnCanvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+      syncYarnStatus();
+      drawYarn(performance.now());
+    };
+    yarnCanvas.addEventListener('pointerup', endYarnDrag);
+    yarnCanvas.addEventListener('pointercancel', endYarnDrag);
+    yarnResetBtn.addEventListener('click', function(){
+      yarnState.untied = [0, 0, 0, 0];
+      yarnState.bursts = [];
+      yarnStatusEl.textContent = YARN_DEFAULT_STATUS;
+      yarnResetBtn.hidden = true;
+      updateYarnAria();
+      drawYarn(performance.now());
+    });
+    if (window.ResizeObserver){
+      try { new ResizeObserver(function(){ fitYarnCanvas(); }).observe(yarnCanvas); } catch (e) {}
+    }
+    window.addEventListener('resize', fitYarnCanvas);
+  }
+
+  /* ··· 🫧 말랑이 만지기 ··· */
+  const squishStage = $('#squishStage');
+  const sqChar = $('#sqChar');
+  const sqRipples = $('#sqRipples');
+  const squishStatusEl = $('#squishStatus');
+  const squishState = { dragging: false, msgIndex: -1, lastRing: 0, lastX: 0, lastY: 0 };
+  const SQUISH_MSGS = [
+    '포근해요 · 천천히 꾹',
+    '말랑말랑해요 · 천천히 문질러도 좋아요',
+    '손끝의 부드러운 감촉에 집중해 보세요',
+    '숨을 길게 내쉬며 천천히 눌러 보세요',
+    '찌그러졌다 돌아오는 결을 느껴 보세요'
+  ];
+  function squishPoint(ev){
+    const r = squishStage.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  }
+  function squishTransform(x, y){
+    const r = squishStage.getBoundingClientRect();
+    const cx = r.width / 2, cy = r.height / 2 + 4;
+    const nx = Math.max(-1, Math.min(1, (x - cx) / (r.width * 0.42)));
+    const ny = Math.max(-1, Math.min(1, (y - cy) / (r.height * 0.42)));
+    const sx = 1.09 + 0.05 * Math.abs(nx);
+    const sy = 0.83 - 0.03 * Math.abs(ny);
+    const tx = nx * 10;
+    const ty = ny * 8;
+    const rot = nx * 3.5;
+    sqChar.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+  }
+  function resetSquishChar(){
+    sqChar.style.transform = 'translate(0px,0px) rotate(0deg) scale(1,1)';
+  }
+  if (squishStage){
+    squishStage.addEventListener('pointerdown', function(ev){
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      ev.preventDefault();
+      squishState.dragging = true;
+      squishStage.classList.add('is-pressing');
+      try { squishStage.setPointerCapture(ev.pointerId); } catch (e) {}
+      const p = squishPoint(ev);
+      squishState.lastX = p.x; squishState.lastY = p.y;
+      squishState.msgIndex = (squishState.msgIndex + 1) % SQUISH_MSGS.length;
+      squishStatusEl.textContent = SQUISH_MSGS[squishState.msgIndex];
+      squishTransform(p.x, p.y);
+      spawnTouchRing(sqRipples, p.x, p.y, 'sq-ring');
+      squishState.lastRing = performance.now();
+    });
+    squishStage.addEventListener('pointermove', function(ev){
+      if (!squishState.dragging) return;
+      ev.preventDefault();
+      const p = squishPoint(ev);
+      const moved = Math.hypot(p.x - squishState.lastX, p.y - squishState.lastY);
+      squishTransform(p.x, p.y);
+      const now = performance.now();
+      if (moved > 2 && now - squishState.lastRing > 200){
+        spawnTouchRing(sqRipples, p.x, p.y, 'sq-ring');
+        squishState.lastRing = now;
+      }
+      squishState.lastX = p.x; squishState.lastY = p.y;
+    });
+    const endSquish = function(ev){
+      if (!squishState.dragging) return;
+      squishState.dragging = false;
+      squishStage.classList.remove('is-pressing');
+      try { squishStage.releasePointerCapture(ev.pointerId); } catch (e) {}
+      resetSquishChar();
+    };
+    squishStage.addEventListener('pointerup', endSquish);
+    squishStage.addEventListener('pointercancel', endSquish);
+  }
+
+  /* ··· 🪨 워리스톤 문지르기 ··· */
+  const stoneStage = $('#stoneStage');
+  const stoneRipples = $('#stoneRipples');
+  const stoneStatusEl = $('#stoneStatus');
+  const STONE_DEFAULT = '조약돌을 손끝으로 천천히 문질러 보세요.';
+  const STONE_RUB = '손끝의 온기를 느껴 보세요';
+  const STONE_WARMED = '조약돌이 포근하게 데워졌어요 · 천천히 계속 문질러도 좋아요';
+  const stoneState = { dragging: false, warmth: 0, lastX: 0, lastY: 0, lastRing: 0 };
+  function stonePoint(ev){
+    const r = stoneStage.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+  }
+  function setStoneWarmth(v){
+    stoneState.warmth = Math.max(0, Math.min(1, v));
+    stoneStage.style.setProperty('--warm', stoneState.warmth.toFixed(3));
+  }
+  if (stoneStage){
+    stoneStage.addEventListener('pointerdown', function(ev){
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      ev.preventDefault();
+      stoneState.dragging = true;
+      try { stoneStage.setPointerCapture(ev.pointerId); } catch (e) {}
+      const p = stonePoint(ev);
+      stoneState.lastX = p.x; stoneState.lastY = p.y;
+      stoneStatusEl.textContent = STONE_RUB;
+      spawnTouchRing(stoneRipples, p.x, p.y, 'stone-ring');
+      stoneState.lastRing = performance.now();
+    });
+    stoneStage.addEventListener('pointermove', function(ev){
+      if (!stoneState.dragging) return;
+      ev.preventDefault();
+      const p = stonePoint(ev);
+      const moved = Math.hypot(p.x - stoneState.lastX, p.y - stoneState.lastY);
+      stoneState.lastX = p.x; stoneState.lastY = p.y;
+      if (moved > 0){
+        setStoneWarmth(stoneState.warmth + moved * 0.0022);
+        const now = performance.now();
+        if (now - stoneState.lastRing > 190){
+          spawnTouchRing(stoneRipples, p.x, p.y, 'stone-ring');
+          stoneState.lastRing = now;
+        }
+        stoneStatusEl.textContent = stoneState.warmth >= 0.8 ? STONE_WARMED : STONE_RUB;
+      }
+    });
+    const endStone = function(ev){
+      if (!stoneState.dragging) return;
+      stoneState.dragging = false;
+      try { stoneStage.releasePointerCapture(ev.pointerId); } catch (e) {}
+      if (stoneState.warmth < 0.04) stoneStatusEl.textContent = STONE_DEFAULT;
+    };
+    stoneStage.addEventListener('pointerup', endStone);
+    stoneStage.addEventListener('pointercancel', endStone);
+  }
+
+  /* ··· 모드 전환 · 표시 상태 동기화 ··· */
+  function setTouchMode(mode){
+    if (!ftModeBtns.some(function(b){ return b.dataset.ftMode === mode; })) mode = 'yarn';
+    ftMode = mode;
+    ftModeBtns.forEach(function(btn){
+      const on = btn.dataset.ftMode === mode;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+    ftPanelEls.forEach(function(panel){
+      panel.hidden = panel.dataset.ftPanel !== mode;
+    });
+    if (mode === 'yarn'){
+      fitYarnCanvas();
+      syncTouchPlay();
+    } else {
+      stopYarnLoop();
+    }
+  }
+  function touchPlayVisible(){
+    if (!touchCardEl) return false;
+    if (document.hidden) return false;
+    const sos = $('#panel-sos');
+    return !!(sos && !sos.hidden);
+  }
+  function syncTouchPlay(){
+    if (touchPlayVisible() && ftMode === 'yarn') startYarnLoop();
+    else stopYarnLoop();
+  }
+  function initTouchPlay(){
+    ftModeBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){ setTouchMode(btn.dataset.ftMode); });
+      btn.addEventListener('keydown', function(ev){
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        ev.preventDefault();
+        const idx = ftModeBtns.indexOf(btn);
+        const next = ftModeBtns[(idx + (ev.key === 'ArrowRight' ? 1 : ftModeBtns.length - 1)) % ftModeBtns.length];
+        next.focus();
+        setTouchMode(next.dataset.ftMode);
+      });
+    });
+    setTouchMode('yarn');
+    if (reduceMotionMq){
+      if (reduceMotionMq.addEventListener) reduceMotionMq.addEventListener('change', syncTouchPlay);
+      else if (reduceMotionMq.addListener) reduceMotionMq.addListener(syncTouchPlay);
+    }
+    document.addEventListener('visibilitychange', syncTouchPlay);
+  }
+
+  /* ───────── 즉시 행동수칙 ───────── */
+  const ACTIONS = [
+    '시원한 물 한 모금 천천히 마시기',
+    '어깨와 턱에 들어간 힘 툭 풀기',
+    '두 발바닥이 바닥에 닿은 감각 느끼기',
+    '“10~20분 안에 반드시 가라앉는다” 소리 내어 또는 속으로 말하기'
+  ];
+  const actionChecked = new Set();
+  const actionsListEl = $('#actionsList');
+
+  function buildActions(){
+    ACTIONS.forEach(function(text, i){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'action-item';
+      b.dataset.a = String(i);
+      b.setAttribute('aria-pressed', 'false');
+      const box = document.createElement('span');
+      box.className = 'box';
+      box.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span');
+      txt.className = 'g-txt';
+      txt.textContent = text;
+      b.appendChild(box);
+      b.appendChild(txt);
+      actionsListEl.appendChild(b);
+    });
+  }
+  function updateActions(){
+    const total = ACTIONS.length;
+    $('#actionsNote').textContent = actionChecked.size + ' / ' + total;
+    $('#actionsReset').hidden = actionChecked.size === 0;
+    $$('.action-item', actionsListEl).forEach(function(b){
+      const on = actionChecked.has(Number(b.dataset.a));
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  actionsListEl.addEventListener('click', function(ev){
+    const btn = ev.target.closest('.action-item');
+    if (!btn) return;
+    const i = Number(btn.dataset.a);
+    if (actionChecked.has(i)) actionChecked.delete(i); else actionChecked.add(i);
+    updateActions();
+  });
+  $('#actionsReset').addEventListener('click', function(){
+    actionChecked.clear();
+    updateActions();
+  });
+
+  /* ───────── 기록 저장소 (entry:{id} 개별 키) ───────── */
+  let entries = [];
+  const INTENSITY_HUES = { 1:162, 2:155, 3:148, 4:122, 5:92, 6:64, 7:46, 8:33, 9:24, 10:15 };
+  const TAGS = ['대중교통(지하철·버스)', '사람 많은 곳', '혼자 있을 때', '밀폐된 공간', '업무·공부 스트레스', '카페인·음주 후', '수면 부족', '특별한 이유 없음'];
+  const SYMPTOMS = ['가슴 두근거림', '숨 가쁨·답답함', '어지러움', '식은땀·열감', '손발 저림', '속 울렁거림', '현실감 저하'];
+  const SLEEPS = ['충분', '보통', '부족'];
+  const CAFFEINES = ['없음', '1잔', '2잔+'];
+  const HELP_LABELS = { 1:'조금', 2:'꽤', 3:'많이' };
+
+  function intensityWord(v){
+    if (v <= 2) return '매우 약함';
+    if (v <= 4) return '약함';
+    if (v <= 6) return '보통';
+    if (v <= 8) return '강함';
+    return '매우 강함';
+  }
+  function loadEntries(){
+    const list = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if (!k || k.indexOf(ENTRY_PREFIX) !== 0) continue;
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const o = JSON.parse(raw);
+          if (!o || typeof o !== 'object') continue;
+          const intensityNum = Math.round(Number(o.intensity));
+          if (!isFinite(intensityNum) || intensityNum < 1 || intensityNum > 10) continue;
+          const id = String(o.id || k.slice(ENTRY_PREFIX.length));
+          const at = typeof o.at === 'string' ? o.at : '';
+          let ts = (typeof o.ts === 'number' && isFinite(o.ts)) ? o.ts : NaN;
+          if (!isFinite(ts)){
+            const parsed = at ? new Date(at).getTime() : NaN;
+            ts = isFinite(parsed) ? parsed : Date.now();
+          }
+          list.push({
+            id: id,
+            key: k,
+            at: at || toLocalInputValue(new Date(ts)),
+            ts: ts,
+            intensity: Math.max(1, Math.min(10, intensityNum)),
+            tags: Array.isArray(o.tags) ? o.tags.filter(function(x){ return typeof x === 'string' && x.trim(); }) : [],
+            situationNote: typeof o.situationNote === 'string' ? o.situationNote.trim() : '',
+            symptoms: Array.isArray(o.symptoms) ? o.symptoms.filter(function(x){ return typeof x === 'string' && x.trim(); }) : [],
+            sleep: (typeof o.sleep === 'string' && SLEEPS.indexOf(o.sleep) !== -1) ? o.sleep : '',
+            caffeine: (typeof o.caffeine === 'string' && CAFFEINES.indexOf(o.caffeine) !== -1) ? o.caffeine : '',
+            coping: typeof o.coping === 'string' ? o.coping.trim() : '',
+            help: (o.help === 1 || o.help === 2 || o.help === 3) ? o.help : null,
+            createdAt: (typeof o.createdAt === 'number' && isFinite(o.createdAt)) ? o.createdAt : ts
+          });
+        } catch (e) { /* 손상된 기록은 건너뜀 */ }
+      }
+    } catch (e) { /* localStorage 접근 불가 */ }
+    list.sort(function(a, b){ return b.ts - a.ts; });
+    return list;
+  }
+
+  /* ───────── 기록 폼 ───────── */
+  const formState = { intensity: null, tags: new Set(), symptoms: new Set(), sleep: null, caffeine: null, help: null };
+  const fIntensity = $('#fIntensity');
+  let msgTimer = null;
+
+  function setWhenNow(){
+    $('#fWhen').value = toLocalInputValue(new Date());
+  }
+  function buildIntensity(){
+    for (let i = 1; i <= 10; i++){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'int-btn';
+      b.dataset.level = String(i);
+      b.style.setProperty('--h', String(INTENSITY_HUES[i]));
+      b.textContent = String(i);
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', '강도 ' + i + ' ' + intensityWord(i));
+      fIntensity.appendChild(b);
+    }
+  }
+  function buildChips(container, values, onPick){
+    values.forEach(function(v){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.dataset.value = v;
+      b.textContent = v;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function(){
+        onPick(v);
+        syncForm();
+      });
+      container.appendChild(b);
+    });
+  }
+  function syncForm(){
+    $$('.int-btn', fIntensity).forEach(function(b){
+      const on = Number(b.dataset.level) === formState.intensity;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('#fIntensityLabel').textContent = formState.intensity ? ('강도 ' + formState.intensity + ' · ' + intensityWord(formState.intensity)) : '선택해 주세요';
+    $$('#fTags .chip').forEach(function(c){
+      const on = formState.tags.has(c.dataset.value);
+      c.classList.toggle('is-on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#fSymptoms .chip').forEach(function(c){
+      const on = formState.symptoms.has(c.dataset.value);
+      c.classList.toggle('is-on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#fSleep .seg-btn').forEach(function(b){
+      const on = formState.sleep === b.dataset.value;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#fCaffeine .seg-btn').forEach(function(b){
+      const on = formState.caffeine === b.dataset.value;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#fHelp .seg-btn').forEach(function(b){
+      const on = formState.help === Number(b.dataset.help);
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function resetForm(){
+    formState.intensity = null;
+    formState.tags.clear();
+    formState.symptoms.clear();
+    formState.sleep = null;
+    formState.caffeine = null;
+    formState.help = null;
+    $('#fSituationNote').value = '';
+    $('#fCoping').value = '';
+    setWhenNow();
+    syncForm();
+  }
+  function showFormMsg(text, isError){
+    const el = $('#formMsg');
+    el.textContent = text;
+    el.classList.toggle('is-error', !!isError);
+    el.hidden = false;
+    clearTimeout(msgTimer);
+    if (!isError){
+      msgTimer = setTimeout(function(){ el.hidden = true; }, 5000);
+    }
+  }
+  function saveEntry(){
+    const whenVal = $('#fWhen').value;
+    const ts = whenVal ? new Date(whenVal).getTime() : NaN;
+    if (!whenVal || !isFinite(ts)){
+      showFormMsg('날짜와 시간을 확인해 주세요.', true);
+      return;
+    }
+    if (formState.intensity === null){
+      showFormMsg('불안 · 발작 강도를 1~10 중에서 골라 주세요.', true);
+      return;
+    }
+    const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const entry = {
+      id: id,
+      at: whenVal,
+      ts: ts,
+      intensity: formState.intensity,
+      tags: Array.from(formState.tags),
+      situationNote: ($('#fSituationNote').value || '').trim(),
+      symptoms: Array.from(formState.symptoms),
+      sleep: formState.sleep || '',
+      caffeine: formState.caffeine || '',
+      coping: ($('#fCoping').value || '').trim(),
+      help: formState.help,
+      createdAt: Date.now()
+    };
+    try {
+      localStorage.setItem(ENTRY_PREFIX + id, JSON.stringify(entry));
+    } catch (e) {
+      showFormMsg('기기에 저장하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+      return;
+    }
+    entries = loadEntries();
+    renderDashboard();
+    renderList();
+    resetForm();
+    showFormMsg('기록을 저장했어요. 오늘의 순간을 잘 남겼어요.', false);
+    showToast('기록을 저장했어요.');
+  }
+
+  /* ───────── 패턴 분석 대시보드 ───────── */
+  const BANDS = [
+    { key:'dawn', label:'새벽', range:'00–06시' },
+    { key:'morning', label:'오전', range:'06–12시' },
+    { key:'afternoon', label:'오후', range:'12–18시' },
+    { key:'night', label:'밤', range:'18–24시' }
+  ];
+  function timeBand(h){
+    if (h < 6) return 'dawn';
+    if (h < 12) return 'morning';
+    if (h < 18) return 'afternoon';
+    return 'night';
+  }
+  function topCounts(list, pick){
+    const counts = new Map();
+    list.forEach(function(e){
+      const arr = pick(e);
+      if (!Array.isArray(arr)) return;
+      const seen = new Set();
+      arr.forEach(function(x){
+        const v = String(x || '').trim();
+        if (!v || seen.has(v)) return;
+        seen.add(v);
+        counts.set(v, (counts.get(v) || 0) + 1);
+      });
+    });
+    return Array.from(counts.entries()).map(function(pair){
+      return { name: pair[0], count: pair[1] };
+    }).sort(function(a, b){
+      return (b.count - a.count) || a.name.localeCompare(b.name, 'ko');
+    });
+  }
+  function renderBars(el, items, total, emptyText){
+    if (!items.length){
+      el.innerHTML = '<p class="dash-empty-line">' + esc(emptyText) + '</p>';
+      return;
+    }
+    const max = items[0].count;
+    el.innerHTML = items.map(function(it){
+      const pct = total ? Math.round(it.count / total * 100) : 0;
+      const w = Math.max(8, Math.round(it.count / max * 100));
+      return '<div class="bar-row">' +
+        '<span class="bar-name">' + esc(it.name) + '</span>' +
+        '<div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:' + w + '%"></div></div>' +
+        '<span class="bar-val">' + it.count + '회 · ' + pct + '%</span>' +
+      '</div>';
+    }).join('');
+  }
+  function buildTimeSection(list){
+    const counts = { dawn:0, morning:0, afternoon:0, night:0 };
+    list.forEach(function(e){ counts[timeBand(new Date(e.ts).getHours())]++; });
+    const total = list.length;
+    const max = Math.max(counts.dawn, counts.morning, counts.afternoon, counts.night);
+    const topKeys = BANDS.filter(function(b){ return max > 0 && counts[b.key] === max; }).map(function(b){ return b.key; });
+    const html = BANDS.map(function(b){
+      const c = counts[b.key];
+      const pct = total ? Math.round(c / total * 100) : 0;
+      const w = c && max ? Math.max(8, Math.round(c / max * 100)) : 0;
+      const isTop = topKeys.indexOf(b.key) !== -1;
+      return '<div class="bar-row' + (isTop ? ' is-top' : '') + '">' +
+        '<span class="bar-name">' + b.label + ' <span class="bar-range">' + b.range + '</span></span>' +
+        '<div class="bar-track" aria-hidden="true"><div class="bar-fill' + (isTop ? '' : ' is-sub') + '" style="width:' + w + '%"></div></div>' +
+        '<span class="bar-val">' + c + '회 · ' + pct + '%</span>' +
+      '</div>';
+    }).join('');
+    let note = '';
+    if (topKeys.length){
+      const names = BANDS.filter(function(b){ return topKeys.indexOf(b.key) !== -1; }).map(function(b){ return b.label + '(' + b.range + ')'; }).join(' · ');
+      const pct = Math.round(max / total * 100);
+      note = topKeys.length > 1
+        ? ('가장 잦은 시간대는 ' + names + '예요. 각 ' + max + '회(' + pct + '%).')
+        : ('가장 잦은 시간대는 ' + names + '예요. ' + max + '회(' + pct + '%).');
+    }
+    return { html: html, note: note };
+  }
+  function buildSleepCorr(list){
+    const known = list.filter(function(e){ return SLEEPS.indexOf(e.sleep) !== -1; });
+    if (!known.length) return '<h4>수면</h4><p class="corr-note">수면 상태를 기록하면 강도와의 연관성을 함께 볼 수 있어요.</p>';
+    const lack = known.filter(function(e){ return e.sleep === '부족'; });
+    const rest = known.filter(function(e){ return e.sleep !== '부족'; });
+    const a1 = avg(lack.map(function(e){ return e.intensity; }));
+    const a2 = avg(rest.map(function(e){ return e.intensity; }));
+    let html = '<h4>수면</h4>';
+    html += '<p class="corr-line">수면 부족 <b>' + lack.length + '건</b>' + (lack.length ? ' · 평균 강도 <b>' + fmt1(a1) + '</b>' : '') + '</p>';
+    html += '<p class="corr-line">충분·보통 <b>' + rest.length + '건</b>' + (rest.length ? ' · 평균 강도 <b>' + fmt1(a2) + '</b>' : '') + '</p>';
+    let note;
+    if (lack.length && rest.length){
+      const diff = a1 - a2;
+      if (diff >= 0.8) note = '수면이 부족했던 날에 강도가 더 높게 기록됐어요 (+' + diff.toFixed(1) + ').';
+      else if (diff <= -0.8) note = '수면이 부족했던 날의 강도가 오히려 낮게 기록됐어요 (' + diff.toFixed(1) + ').';
+      else note = '수면 부족과 강도 사이에 뚜렷한 차이는 아직 보이지 않아요.';
+    } else {
+      note = '두 경우를 비교할 기록이 더 쌓이면 차이를 보여드릴게요.';
+    }
+    html += '<p class="corr-note">' + esc(note) + '</p>';
+    return html;
+  }
+  function buildCaffeineCorr(list){
+    const known = list.filter(function(e){ return CAFFEINES.indexOf(e.caffeine) !== -1; });
+    if (!known.length) return '<h4>카페인</h4><p class="corr-note">카페인 섭취를 기록하면 강도와의 연관성을 함께 볼 수 있어요.</p>';
+    let html = '<h4>카페인</h4>';
+    CAFFEINES.forEach(function(v){
+      const g = known.filter(function(e){ return e.caffeine === v; });
+      if (!g.length) return;
+      const a = avg(g.map(function(e){ return e.intensity; }));
+      html += '<p class="corr-line">' + esc(v) + ' <b>' + g.length + '건</b> · 평균 강도 <b>' + fmt1(a) + '</b></p>';
+    });
+    const high = known.filter(function(e){ return e.caffeine === '2잔+'; });
+    const none = known.filter(function(e){ return e.caffeine === '없음'; });
+    let note;
+    if (high.length && none.length){
+      const diff = avg(high.map(function(e){ return e.intensity; })) - avg(none.map(function(e){ return e.intensity; }));
+      if (diff >= 0.8) note = '카페인 2잔 이상인 날에 강도가 더 높게 기록됐어요 (+' + diff.toFixed(1) + ').';
+      else if (diff <= -0.8) note = '카페인 2잔 이상인 날의 강도가 오히려 낮게 기록됐어요 (' + diff.toFixed(1) + ').';
+      else note = '카페인 2잔 이상과 없음 사이에 뚜렷한 차이는 아직 보이지 않아요.';
+    } else {
+      note = '2잔 이상과 없음, 두 경우를 비교할 기록이 더 쌓이면 차이를 보여드릴게요.';
+    }
+    html += '<p class="corr-note">' + esc(note) + '</p>';
+    return html;
+  }
+  function normCoping(s){
+    return String(s || '').trim().replace(/\s+/g, ' ');
+  }
+  function buildCoping(list){
+    const map = new Map();
+    list.forEach(function(e){
+      const k = normCoping(e.coping);
+      if (!k) return;
+      if (!map.has(k)) map.set(k, { name: k, count: 0, helps: [], ints: [] });
+      const g = map.get(k);
+      g.count++;
+      g.ints.push(e.intensity);
+      if (e.help) g.helps.push(e.help);
+    });
+    if (!map.size){
+      return '<p class="dash-empty-line">대처법을 함께 적어 두면 가장 도움이 된 방법을 찾아드릴게요.</p>';
+    }
+    const groups = Array.from(map.values()).map(function(g){
+      return {
+        name: g.name,
+        count: g.count,
+        nHelp: g.helps.length,
+        avgHelp: g.helps.length ? avg(g.helps) : null
+      };
+    }).sort(function(a, b){
+      if (a.nHelp && b.nHelp) return (b.avgHelp - a.avgHelp) || (b.nHelp - a.nHelp) || (b.count - a.count);
+      if (a.nHelp) return -1;
+      if (b.nHelp) return 1;
+      return b.count - a.count;
+    });
+    const best = groups[0];
+    const meta = best.nHelp
+      ? ('도움 정도 평균 ' + best.avgHelp.toFixed(1) + ' / 3 · ' + best.count + '회')
+      : (best.count + '회 기록 · 도움 정도를 함께 적으면 더 정확해져요');
+    let html = '<div class="coping-best"><p class="coping-name">“' + esc(best.name) + '”</p><p class="coping-meta">' + esc(meta) + '</p></div>';
+    if (groups.length > 1){
+      html += '<ul class="coping-more">' + groups.slice(1, 4).map(function(g){
+        return '<li>· ' + esc(g.name) + ' — ' + (g.nHelp ? '도움 평균 ' + g.avgHelp.toFixed(1) + ' · ' : '') + g.count + '회</li>';
+      }).join('') + '</ul>';
+    }
+    return html;
+  }
+  function renderDashboard(){
+    const body = $('#dashBody');
+    const emptyEl = $('#dashEmpty');
+    const total = entries.length;
+    $('#statTotal').textContent = String(total);
+    if (!total){
+      body.hidden = true;
+      emptyEl.hidden = false;
+      $('#dashUpdated').textContent = '';
+      return;
+    }
+    body.hidden = false;
+    emptyEl.hidden = true;
+    $('#dashUpdated').textContent = '기록 ' + total + '건 기준';
+    const sum = entries.reduce(function(a, e){ return a + e.intensity; }, 0);
+    $('#statAvg').textContent = (sum / total).toFixed(1);
+    const now = Date.now();
+    $('#stat7').textContent = String(entries.filter(function(e){ return e.ts >= now - 7 * DAY; }).length);
+    $('#stat30').textContent = String(entries.filter(function(e){ return e.ts >= now - 30 * DAY; }).length);
+
+    const tagTop = topCounts(entries, function(e){ return e.tags; }).slice(0, 3);
+    renderBars($('#dashTags'), tagTop, total, '상황 태그가 기록되면 가장 잦은 상황을 보여드려요.');
+    const symTop = topCounts(entries, function(e){ return e.symptoms; }).slice(0, 3);
+    renderBars($('#dashSymptoms'), symTop, total, '신체 증상을 함께 선택하면 자주 동반되는 증상을 보여드려요.');
+
+    const timeSec = buildTimeSection(entries);
+    $('#dashTime').innerHTML = timeSec.html;
+    $('#dashTimeNote').textContent = timeSec.note;
+
+    $('#dashCorr').innerHTML =
+      '<div class="corr-item">' + buildSleepCorr(entries) + '</div>' +
+      '<div class="corr-item">' + buildCaffeineCorr(entries) + '</div>';
+
+    $('#dashCoping').innerHTML = buildCoping(entries);
+  }
+
+  /* ───────── 기록 목록 ───────── */
+  function renderList(){
+    const listEl = $('#entryList');
+    const emptyEl = $('#listEmpty');
+    $('#listCount').textContent = entries.length + '건';
+    if (!entries.length){
+      listEl.innerHTML = '';
+      emptyEl.hidden = false;
+      return;
+    }
+    emptyEl.hidden = true;
+    listEl.innerHTML = entries.map(function(e){
+      const brief = [e.tags[0] || e.situationNote || '', e.symptoms[0] || ''].filter(Boolean).join(' · ') || '메모만 남김';
+      const tagsText = e.tags.length ? e.tags.join(', ') : '태그 없음';
+      const situationText = tagsText + (e.situationNote ? (e.tags.length ? ' · ' : '') + e.situationNote : '');
+      const rows = [
+        ['시간', formatDT(e.ts)],
+        ['강도', e.intensity + ' / 10 · ' + intensityWord(e.intensity)],
+        ['상황', situationText],
+        ['증상', e.symptoms.length ? e.symptoms.join(', ') : '기록 안 함'],
+        ['수면', e.sleep || '미기록'],
+        ['카페인', e.caffeine || '미기록'],
+        ['대처·메모', e.coping ? (e.coping + (e.help ? ' (도움 ' + HELP_LABELS[e.help] + ')' : '')) : '기록 안 함']
+      ].map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
+
+      return '<div class="entry" data-id="' + esc(e.id) + '">' +
+        '<button type="button" class="entry-head" aria-expanded="false">' +
+          '<span class="entry-main">' +
+            '<span class="entry-when">' + esc(formatDT(e.ts)) + '</span>' +
+            '<span class="entry-brief">' + esc(brief) + '</span>' +
+          '</span>' +
+          '<span class="entry-side">' +
+            '<span class="int-badge" style="--h:' + (INTENSITY_HUES[e.intensity] || 100) + '">' + e.intensity + '</span>' +
+            '<span class="entry-toggle">보기</span>' +
+          '</span>' +
+        '</button>' +
+        '<div class="entry-detail" hidden>' +
+          '<dl class="detail-list">' + rows + '</dl>' +
+          '<div class="entry-actions"><button type="button" class="btn ghost small" data-del="' + esc(e.id) + '">삭제</button></div>' +
+          '<div class="del-confirm" hidden>' +
+            '<span>이 기록을 삭제할까요?</span>' +
+            '<button type="button" class="btn ghost small" data-cancel-del>취소</button>' +
+            '<button type="button" class="btn danger small" data-confirm-del="' + esc(e.id) + '">삭제</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  function deleteEntryById(id){
+    const target = entries.find(function(e){ return e.id === id; });
+    if (!target) return;
+    try { localStorage.removeItem(target.key); } catch (e) {}
+    entries = loadEntries();
+    renderDashboard();
+    renderList();
+    showToast('기록을 삭제했어요.');
+  }
+  $('#entryList').addEventListener('click', function(ev){
+    const head = ev.target.closest('.entry-head');
+    if (head){
+      const item = head.closest('.entry');
+      const detail = item ? item.querySelector('.entry-detail') : null;
+      if (!detail) return;
+      const willOpen = detail.hidden;
+      detail.hidden = !willOpen;
+      head.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      const tgl = head.querySelector('.entry-toggle');
+      if (tgl) tgl.textContent = willOpen ? '접기' : '보기';
+      return;
+    }
+    const delBtn = ev.target.closest('[data-del]');
+    if (delBtn){
+      const item = delBtn.closest('.entry');
+      if (!item) return;
+      const actions = item.querySelector('.entry-actions');
+      const confirmBox = item.querySelector('.del-confirm');
+      if (actions) actions.hidden = true;
+      if (confirmBox) confirmBox.hidden = false;
+      return;
+    }
+    const cancelBtn = ev.target.closest('[data-cancel-del]');
+    if (cancelBtn){
+      const item = cancelBtn.closest('.entry');
+      if (!item) return;
+      const actions = item.querySelector('.entry-actions');
+      const confirmBox = item.querySelector('.del-confirm');
+      if (confirmBox) confirmBox.hidden = true;
+      if (actions) actions.hidden = false;
+      return;
+    }
+    const confirmBtn = ev.target.closest('[data-confirm-del]');
+    if (confirmBtn){
+      deleteEntryById(confirmBtn.getAttribute('data-confirm-del'));
+    }
+  });
+
+  /* ───────── 자료실 아코디언 요약 ───────── */
+  $$('.res-head').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const item = btn.closest('.res-item');
+      const panel = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!item || !panel) return;
+      const open = !item.classList.contains('is-open');
+      item.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const arrow = btn.querySelector('.res-arrow');
+      if (arrow) arrow.textContent = open ? '▴' : '▾';
+      if (open) panel.removeAttribute('inert'); else panel.setAttribute('inert', '');
+    });
+  });
+
+  /* ───────── 첫 화면 → 기록 폼 이동 ───────── */
+  $('#goRecord').addEventListener('click', function(){
+    setTab('log');
+    setWhenNow();
+    const formEl = $('#logForm');
+    if (formEl && formEl.scrollIntoView) formEl.scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+
+  /* ───────── 초기화 ───────── */
+  buildIntensity();
+  buildChips($('#fTags'), TAGS, function(v){
+    if (v === '특별한 이유 없음'){
+      if (formState.tags.has(v)) formState.tags.delete(v);
+      else { formState.tags.clear(); formState.tags.add(v); }
+    } else {
+      formState.tags.delete('특별한 이유 없음');
+      if (formState.tags.has(v)) formState.tags.delete(v); else formState.tags.add(v);
+    }
+  });
+  buildChips($('#fSymptoms'), SYMPTOMS, function(v){
+    if (formState.symptoms.has(v)) formState.symptoms.delete(v); else formState.symptoms.add(v);
+  });
+  fIntensity.addEventListener('click', function(ev){
+    const b = ev.target.closest('.int-btn');
+    if (!b) return;
+    const v = Number(b.dataset.level);
+    formState.intensity = (formState.intensity === v) ? null : v;
+    syncForm();
+  });
+  $('#fSleep').addEventListener('click', function(ev){
+    const b = ev.target.closest('.seg-btn');
+    if (!b) return;
+    formState.sleep = (formState.sleep === b.dataset.value) ? null : b.dataset.value;
+    syncForm();
+  });
+  $('#fCaffeine').addEventListener('click', function(ev){
+    const b = ev.target.closest('.seg-btn');
+    if (!b) return;
+    formState.caffeine = (formState.caffeine === b.dataset.value) ? null : b.dataset.value;
+    syncForm();
+  });
+  $('#fHelp').addEventListener('click', function(ev){
+    const b = ev.target.closest('.seg-btn');
+    if (!b) return;
+    const v = Number(b.dataset.help);
+    formState.help = (formState.help === v) ? null : v;
+    syncForm();
+  });
+  $('#saveEntry').addEventListener('click', saveEntry);
+  $('#logForm').addEventListener('input', function(){
+    const el = $('#formMsg');
+    if (el && !el.hidden && el.classList.contains('is-error')) el.hidden = true;
+  });
+
+  loadGroundItems();
+  buildGround();
+  buildActions();
+  setWhenNow();
+  syncForm();
+  resetBreath();
+  updateGround();
+  updateActions();
+  entries = loadEntries();
+  renderDashboard();
+  renderList();
+  initTouchPlay();
+  setTab('sos');
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+</script>
+</body>
+</html>
