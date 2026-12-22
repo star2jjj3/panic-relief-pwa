@@ -1,13 +1,13 @@
 {
-  "name": "숨 고르기 · 공황 진정 & 기록",
-  "short_name": "숨고르기",
+  "name": "괜찮아 · 공황 진정 & 기록",
+  "short_name": "괜찮아",
   "description": "공황 발작 순간의 호흡·오감 그라운딩 안정 보조와 상황 기록·패턴 분석을 돕는 무료 웹앱",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F8F7F4",
-  "theme_color": "#2D5A4C",
+  "background_color": "#FFF4F7",
+  "theme_color": "#F29AB8",
   "icons": [
     {
       "src": "icon-192.png",
