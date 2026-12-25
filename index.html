@@ -442,6 +442,10 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator{opacity:.55}
 .detail-list{display:grid;grid-template-columns:62px minmax(0,1fr);gap:5px 10px;margin-bottom:10px}
 .detail-list dt{font-size:12px;font-weight:600;line-height:1.5;color:var(--quiet)}
 .detail-list dd{font-size:13.5px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.detail-badges{display:flex;flex-wrap:wrap;gap:5px;padding-top:1px}
+.soft-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--lav-soft);color:var(--lav-ink);font-size:12px;font-weight:700;line-height:1.45}
+.dash-sub-block{margin-top:10px}
+.dash-sub-block h4{margin-bottom:6px;font-size:13px;font-weight:700;color:var(--text)}
 .entry-actions{display:flex;justify-content:flex-end}
 .del-confirm{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .del-confirm span{margin-right:auto;font-size:13px;font-weight:600;line-height:1.4;color:var(--text)}
@@ -857,6 +861,11 @@ body.sheet-open{overflow:hidden}
         </div>
 
         <div class="field">
+          <div class="field-label" id="checksLabel">수면 · 호흡 · 컨디션 체크 <span class="opt">여러 개 선택 가능</span></div>
+          <div class="chips" id="fChecks" role="group" aria-labelledby="checksLabel"></div>
+        </div>
+
+        <div class="field">
           <label class="field-label" for="fCoping">도움이 된 대처법 · 메모</label>
           <textarea class="input textarea" id="fCoping" rows="3" placeholder="예: 4-4-6 호흡 3분, 찬물 한 모금, 잠깐 밖으로 나와 걷기"></textarea>
           <div class="help-row">
@@ -909,6 +918,16 @@ body.sheet-open{overflow:hidden}
           <div class="dash-block">
             <h3>수면 · 카페인과의 연관성</h3>
             <div id="dashCorr"></div>
+          </div>
+
+          <div class="dash-block">
+            <h3>자다가 깼을 때 · 수면·호흡·컨디션</h3>
+            <div id="dashNight"></div>
+            <div class="dash-sub-block">
+              <h4>가장 자주 체크한 호흡·컨디션</h4>
+              <div id="dashChecks"></div>
+              <p class="dash-note" id="dashChecksNote"></p>
+            </div>
           </div>
 
           <div class="dash-block">
@@ -1489,6 +1508,11 @@ body.sheet-open{overflow:hidden}
     '카페인·음주 후': 'After caffeine · alcohol',
     '수면 부족': 'Lack of sleep',
     '특별한 이유 없음': 'No particular reason',
+    '자다가 깼을 때': 'Woke up from sleep',
+    '수면 · 호흡 · 컨디션 체크': 'Sleep · Breathing · Condition',
+    '코막힘': 'Stuffy nose',
+    '코·목 건조': 'Dry nose / throat',
+    '컨디션 저하': 'Low energy / unwell',
     '가슴 두근거림': 'Racing heart',
     '숨 가쁨·답답함': 'Shortness of breath',
     '어지러움': 'Dizziness',
@@ -1552,6 +1576,17 @@ body.sheet-open{overflow:hidden}
     '도움 평균 {a} · ': 'avg help {a} · ',
     '상황 태그가 기록되면 가장 잦은 상황을 보여드려요.': 'Once situations are logged, your most frequent ones will appear here.',
     '신체 증상을 함께 선택하면 자주 동반되는 증상을 보여드려요.': 'When you add physical symptoms, the ones that often come together will appear here.',
+    '자다가 깼을 때 · 수면·호흡·컨디션': 'Woke up from sleep · Sleep, breathing & condition',
+    '가장 자주 체크한 호흡·컨디션': 'Most-checked breathing & condition',
+    '자다가 깼을 때를 선택한 기록이 아직 없어요. 자다가 깼을 때 겪었다면 상황에서 골라 주세요.': 'No record has “Woke up from sleep” yet. If a panic came after waking at night, pick it under Situation.',
+    '자다가 깼을 때 기록의 강도가 더 높게 기록됐어요 (+{d}).': 'Intensity was higher in records when you woke up from sleep (+{d}).',
+    '자다가 깼을 때 기록의 강도가 오히려 낮게 기록됐어요 ({d}).': 'Intensity was actually lower in records when you woke up from sleep ({d}).',
+    '자다가 깼을 때와 그 외의 강도 차이는 아직 뚜렷하지 않아요.': 'No clear difference in intensity between waking at night and other situations yet.',
+    '자다가 깼을 때 외의 기록이 더 쌓이면 강도 차이를 함께 보여드릴게요.': 'Once there are more records from other situations, I’ll show how intensity compares.',
+    '호흡·건조·컨디션 체크를 함께 남기면 어떤 조건이 발작과 겹치는지 보여드려요.': 'Add breathing, dryness or condition checks to see which conditions overlap with panic.',
+    '‘{name}’ 체크가 있던 기록의 평균 강도는 {a} · 없던 기록은 {b}예요.': 'Average intensity was {a} when “{name}” was checked, and {b} when it wasn’t.',
+    '‘{name}’ 체크 기록이 더 쌓이면 다른 기록과의 강도 차이도 보여드릴게요.': 'Once more records include “{name}”, I’ll compare intensity with other records.',
+    '호흡·컨디션': 'Breathing · condition',
     '메모만 남김': 'Note only',
     '태그 없음': 'No tags',
     '시간': 'Time',
@@ -3470,8 +3505,9 @@ body.sheet-open{overflow:hidden}
   /* ───────── 기록 저장소 (entry:{id} 개별 키) ───────── */
   let entries = [];
   const INTENSITY_HUES = { 1:162, 2:155, 3:148, 4:122, 5:92, 6:64, 7:46, 8:33, 9:24, 10:15 };
-  const TAGS = ['대중교통(지하철·버스)', '사람 많은 곳', '혼자 있을 때', '밀폐된 공간', '업무·공부 스트레스', '카페인·음주 후', '수면 부족', '특별한 이유 없음'];
+  const TAGS = ['자다가 깼을 때', '대중교통(지하철·버스)', '사람 많은 곳', '혼자 있을 때', '밀폐된 공간', '업무·공부 스트레스', '카페인·음주 후', '수면 부족', '특별한 이유 없음'];
   const SYMPTOMS = ['가슴 두근거림', '숨 가쁨·답답함', '어지러움', '식은땀·열감', '손발 저림', '속 울렁거림', '현실감 저하'];
+  const CHECKS = ['코막힘', '코·목 건조', '컨디션 저하'];
   const SLEEPS = ['충분', '보통', '부족'];
   const CAFFEINES = ['없음', '1잔', '2잔+'];
   const HELP_LABELS = { 1:'조금', 2:'꽤', 3:'많이' };
@@ -3512,6 +3548,7 @@ body.sheet-open{overflow:hidden}
             tags: Array.isArray(o.tags) ? o.tags.filter(function(x){ return typeof x === 'string' && x.trim(); }) : [],
             situationNote: typeof o.situationNote === 'string' ? o.situationNote.trim() : '',
             symptoms: Array.isArray(o.symptoms) ? o.symptoms.filter(function(x){ return typeof x === 'string' && x.trim(); }) : [],
+            checks: Array.isArray(o.checks) ? o.checks.filter(function(x){ return typeof x === 'string' && x.trim(); }) : [],
             sleep: (typeof o.sleep === 'string' && SLEEPS.indexOf(o.sleep) !== -1) ? o.sleep : '',
             caffeine: (typeof o.caffeine === 'string' && CAFFEINES.indexOf(o.caffeine) !== -1) ? o.caffeine : '',
             coping: typeof o.coping === 'string' ? o.coping.trim() : '',
@@ -3526,7 +3563,7 @@ body.sheet-open{overflow:hidden}
   }
 
   /* ───────── 기록 폼 ───────── */
-  const formState = { intensity: null, tags: new Set(), symptoms: new Set(), sleep: null, caffeine: null, help: null };
+  const formState = { intensity: null, tags: new Set(), symptoms: new Set(), checks: new Set(), sleep: null, caffeine: null, help: null };
   const fIntensity = $('#fIntensity');
   let msgTimer = null;
 
@@ -3578,6 +3615,11 @@ body.sheet-open{overflow:hidden}
       c.classList.toggle('is-on', on);
       c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    $$('#fChecks .chip').forEach(function(c){
+      const on = formState.checks.has(c.dataset.value);
+      c.classList.toggle('is-on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     $$('#fSleep .seg-btn').forEach(function(b){
       const on = formState.sleep === b.dataset.value;
       b.classList.toggle('is-on', on);
@@ -3598,6 +3640,7 @@ body.sheet-open{overflow:hidden}
     formState.intensity = null;
     formState.tags.clear();
     formState.symptoms.clear();
+    formState.checks.clear();
     formState.sleep = null;
     formState.caffeine = null;
     formState.help = null;
@@ -3636,6 +3679,7 @@ body.sheet-open{overflow:hidden}
       tags: Array.from(formState.tags),
       situationNote: ($('#fSituationNote').value || '').trim(),
       symptoms: Array.from(formState.symptoms),
+      checks: Array.from(formState.checks),
       sleep: formState.sleep || '',
       caffeine: formState.caffeine || '',
       coping: ($('#fCoping').value || '').trim(),
@@ -3819,6 +3863,40 @@ body.sheet-open{overflow:hidden}
     }
     return html;
   }
+  function buildNightSection(list){
+    const total = list.length;
+    const night = list.filter(function(e){ return e.tags.indexOf('자다가 깼을 때') !== -1; });
+    if (!night.length){
+      return '<p class="dash-empty-line">' + esc(T('자다가 깼을 때를 선택한 기록이 아직 없어요. 자다가 깼을 때 겪었다면 상황에서 골라 주세요.')) + '</p>';
+    }
+    const pct = total ? Math.round(night.length / total * 100) : 0;
+    const nAvg = avg(night.map(function(e){ return e.intensity; }));
+    let html = '<p class="corr-line">' + esc(T('자다가 깼을 때')) + ' <b>' + esc(T('{n}회 · {p}%', { n: night.length, p: pct })) + '</b>' + esc(T(' · 평균 강도 {x}', { x: fmt1(nAvg) })) + '</p>';
+    const others = list.filter(function(e){ return e.tags.indexOf('자다가 깼을 때') === -1; });
+    let note;
+    if (others.length){
+      const diff = nAvg - avg(others.map(function(e){ return e.intensity; }));
+      if (diff >= 0.8) note = T('자다가 깼을 때 기록의 강도가 더 높게 기록됐어요 (+{d}).', { d: diff.toFixed(1) });
+      else if (diff <= -0.8) note = T('자다가 깼을 때 기록의 강도가 오히려 낮게 기록됐어요 ({d}).', { d: diff.toFixed(1) });
+      else note = T('자다가 깼을 때와 그 외의 강도 차이는 아직 뚜렷하지 않아요.');
+    } else {
+      note = T('자다가 깼을 때 외의 기록이 더 쌓이면 강도 차이를 함께 보여드릴게요.');
+    }
+    html += '<p class="corr-note">' + esc(note) + '</p>';
+    return html;
+  }
+  function buildCheckNote(list, checkTop){
+    if (!checkTop.length) return '';
+    const top = checkTop[0];
+    const withTop = list.filter(function(e){ return e.checks.indexOf(top.name) !== -1; });
+    const withoutTop = list.filter(function(e){ return e.checks.indexOf(top.name) === -1; });
+    if (!withoutTop.length){
+      return T('‘{name}’ 체크 기록이 더 쌓이면 다른 기록과의 강도 차이도 보여드릴게요.', { name: itemLabel(top.name) });
+    }
+    const a = avg(withTop.map(function(e){ return e.intensity; }));
+    const b = avg(withoutTop.map(function(e){ return e.intensity; }));
+    return T('‘{name}’ 체크가 있던 기록의 평균 강도는 {a} · 없던 기록은 {b}예요.', { name: itemLabel(top.name), a: fmt1(a), b: fmt1(b) });
+  }
   function renderDashboard(){
     const body = $('#dashBody');
     const emptyEl = $('#dashEmpty');
@@ -3852,6 +3930,11 @@ body.sheet-open{overflow:hidden}
       '<div class="corr-item">' + buildSleepCorr(entries) + '</div>' +
       '<div class="corr-item">' + buildCaffeineCorr(entries) + '</div>';
 
+    $('#dashNight').innerHTML = buildNightSection(entries);
+    const checkTop = topCounts(entries, function(e){ return e.checks; });
+    renderBars($('#dashChecks'), checkTop.slice(0, 3), total, T('호흡·건조·컨디션 체크를 함께 남기면 어떤 조건이 발작과 겹치는지 보여드려요.'));
+    $('#dashChecksNote').textContent = buildCheckNote(entries, checkTop);
+
     $('#dashCoping').innerHTML = buildCoping(entries);
   }
 
@@ -3867,7 +3950,7 @@ body.sheet-open{overflow:hidden}
     }
     emptyEl.hidden = true;
     listEl.innerHTML = entries.map(function(e){
-      const brief = [e.tags.length ? itemLabel(e.tags[0]) : (e.situationNote || ''), e.symptoms.length ? itemLabel(e.symptoms[0]) : ''].filter(Boolean).join(' · ') || T('메모만 남김');
+      const brief = [e.tags.length ? itemLabel(e.tags[0]) : (e.situationNote || ''), e.symptoms.length ? itemLabel(e.symptoms[0]) : '', e.checks.length ? itemLabel(e.checks[0]) : ''].filter(Boolean).join(' · ') || T('메모만 남김');
       const tagsText = e.tags.length ? e.tags.map(itemLabel).join(', ') : T('태그 없음');
       const situationText = tagsText + (e.situationNote ? (e.tags.length ? ' · ' : '') + e.situationNote : '');
       const copingText = e.coping ? (e.coping + (e.help ? T(' (도움 {label})', { label: T(HELP_LABELS[e.help]) }) : '')) : T('기록 안 함');
@@ -3878,8 +3961,12 @@ body.sheet-open{overflow:hidden}
         [T('증상'), e.symptoms.length ? e.symptoms.map(itemLabel).join(', ') : T('기록 안 함')],
         [T('수면'), e.sleep ? T(e.sleep) : T('미기록')],
         [T('카페인'), e.caffeine ? T(e.caffeine) : T('미기록')],
+        [T('호흡·컨디션'), e.checks.map(function(c){ return '<span class="soft-badge">' + esc(itemLabel(c)) + '</span>'; }).join(''), true],
         [T('대처·메모'), copingText]
-      ].map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
+      ].map(function(r){
+        if (r[2]) return '<dt>' + esc(r[0]) + '</dt><dd class="detail-badges">' + (r[1] || esc(T('기록 안 함'))) + '</dd>';
+        return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>';
+      }).join('');
 
       return '<div class="entry" data-id="' + esc(e.id) + '">' +
         '<button type="button" class="entry-head" aria-expanded="false">' +
@@ -3979,6 +4066,7 @@ body.sheet-open{overflow:hidden}
   function buildFormChips(){
     $('#fTags').innerHTML = '';
     $('#fSymptoms').innerHTML = '';
+    $('#fChecks').innerHTML = '';
     buildChips($('#fTags'), TAGS, function(v){
       if (v === '특별한 이유 없음'){
         if (formState.tags.has(v)) formState.tags.delete(v);
@@ -3990,6 +4078,9 @@ body.sheet-open{overflow:hidden}
     });
     buildChips($('#fSymptoms'), SYMPTOMS, function(v){
       if (formState.symptoms.has(v)) formState.symptoms.delete(v); else formState.symptoms.add(v);
+    });
+    buildChips($('#fChecks'), CHECKS, function(v){
+      if (formState.checks.has(v)) formState.checks.delete(v); else formState.checks.add(v);
     });
   }
   function refreshIntensityAria(){

@@ -1,5 +1,5 @@
 /* 괜찮아 PWA — 오프라인에서도 핵심 화면이 바로 열리도록 캐시하는 서비스워커 */
-const CACHE_NAME = 'sogeum-breath-v4';
+const CACHE_NAME = 'sogeum-breath-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
